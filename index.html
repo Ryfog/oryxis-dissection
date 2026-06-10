@@ -3,717 +3,1208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dissection de la Grenouille — Travaux Pratiques</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Dissection de la Grenouille — Laboratoire de SVT</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Crimson+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --vert:#2e7d52;
+    --vert:#2e9d62;
     --vert-fonce:#1c5235;
+    --vert-clair:#7fe0a8;
     --encre:#16243d;
-    --plateau:#3a6b5a;
-    --rose:#d98a8a;
+    --bleu:#5b8fd6;
+    --rouge:#d0564e;
+    --or:#e8c14b;
+    --pan-bg:#161d28;
+    --pan-bg2:#1f2937;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{height:100%;}
   body{
-    font-family:'Crimson Pro',serif;
-    background:#11161f;
-    color:#e8eef5;
-    overflow:hidden;
-    user-select:none;
+    font-family:'Inter',system-ui,sans-serif;
+    background:#0d1117;color:#e8eef5;overflow:hidden;user-select:none;
   }
-  #app{display:flex;height:100vh;}
+  .serif{font-family:'Crimson Pro',serif;}
+  #app{display:flex;height:100vh;flex-direction:column;}
 
-  /* ============ PANNEAU GAUCHE : OUTILS + ÉTAPES ============ */
+  /* ============ HUD (barre du haut) ============ */
+  #hud{
+    height:52px;min-height:52px;display:flex;align-items:center;gap:18px;
+    padding:0 18px;background:#11161f;border-bottom:1px solid #233047;z-index:30;
+  }
+  #hud .logo{font-family:'Caveat',cursive;font-size:26px;color:var(--vert-clair);line-height:1;}
+  #hud .phase-pill{
+    font-size:12.5px;letter-spacing:.5px;background:#1d2735;border:1px solid #2c3b52;
+    padding:5px 12px;border-radius:20px;color:#aebfd6;
+  }
+  #hud .phase-pill b{color:var(--vert-clair);}
+  #hud .spacer{flex:1;}
+  .stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;}
+  .stat .l{font-size:10px;letter-spacing:1px;color:#7387a3;text-transform:uppercase;}
+  .stat .v{font-size:17px;font-weight:700;}
+  .stat .v.sc{color:var(--or);} .stat .v.pr{color:var(--vert-clair);} .stat .v.tm{color:var(--bleu);}
+  #hud .modepill{font-size:11px;padding:4px 10px;border-radius:14px;border:1px solid #2c3b52;color:#aebfd6;}
+  #hud button.hbtn{
+    background:#1d2735;border:1px solid #2c3b52;color:#cdd9ea;border-radius:8px;
+    padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit;display:flex;gap:6px;align-items:center;
+  }
+  #hud button.hbtn:hover{background:#27384a;}
+
+  #main{flex:1;display:flex;min-height:0;}
+
+  /* ============ PANNEAU GAUCHE ============ */
   #cote{
-    width:300px;min-width:300px;
-    background:#1a222f;
-    border-right:2px solid #2c3b52;
-    display:flex;flex-direction:column;
-    padding:18px 16px;
-    overflow-y:auto;
+    width:312px;min-width:312px;background:var(--pan-bg);
+    border-right:1px solid #233047;display:flex;flex-direction:column;
+    padding:16px 15px;overflow-y:auto;
   }
-  #cote h1{
-    font-family:'Caveat',cursive;font-size:30px;color:#7fe0a8;
-    line-height:1;margin-bottom:2px;
-  }
-  #cote .sous{font-size:14px;color:#8aa0bd;font-style:italic;margin-bottom:16px;}
-
   .bloc-etape{
-    background:#222d3d;border-radius:8px;padding:12px 14px;margin-bottom:14px;
+    background:#1c2533;border-radius:10px;padding:13px 15px;margin-bottom:14px;
     border-left:4px solid var(--vert);
   }
-  .bloc-etape .et-num{font-size:12px;letter-spacing:2px;color:#7fe0a8;text-transform:uppercase;font-weight:700;}
-  .bloc-etape .et-txt{font-size:17px;line-height:1.25;margin-top:3px;color:#dce6f2;}
+  .bloc-etape .et-num{font-size:11px;letter-spacing:2px;color:var(--vert-clair);text-transform:uppercase;font-weight:700;}
+  .bloc-etape .et-txt{font-size:15px;line-height:1.35;margin-top:5px;color:#dce6f2;}
+  .bloc-etape.consigne{border-left-color:var(--rouge);}
+  .bloc-etape.consigne .et-num{color:#f0938c;}
 
-  .titre-outils{font-size:13px;letter-spacing:2px;color:#8aa0bd;text-transform:uppercase;margin:6px 0 10px;}
-  .outils{display:flex;flex-direction:column;gap:9px;}
+  .titre-sec{font-size:11px;letter-spacing:2px;color:#7387a3;text-transform:uppercase;margin:10px 2px 9px;}
+  .outils{display:flex;flex-direction:column;gap:8px;}
   .outil{
     display:flex;align-items:center;gap:12px;cursor:pointer;
-    background:#222d3d;border:2px solid transparent;border-radius:8px;
-    padding:10px 12px;transition:all .12s;
+    background:#1c2533;border:2px solid transparent;border-radius:9px;padding:9px 12px;transition:all .12s;
   }
-  .outil:hover{background:#2a384c;}
-  .outil.actif{border-color:#7fe0a8;background:#27384a;box-shadow:0 0 12px rgba(127,224,168,.25);}
-  .outil .ic{font-size:26px;width:32px;text-align:center;}
-  .outil .nom{font-size:17px;font-weight:600;}
-  .outil .desc{font-size:12.5px;color:#8aa0bd;}
+  .outil:hover{background:#26344a;}
+  .outil.actif{border-color:var(--vert-clair);background:#23384a;box-shadow:0 0 12px rgba(127,224,168,.22);}
+  .outil .ic{font-size:24px;width:30px;text-align:center;}
+  .outil .nom{font-size:15px;font-weight:600;}
+  .outil .desc{font-size:12px;color:#7d90ac;}
+
+  #vues{display:flex;gap:7px;flex-wrap:wrap;}
+  .vue-btn{
+    flex:1;min-width:84px;background:#1c2533;border:1px solid #2c3b52;border-radius:8px;
+    padding:8px 6px;cursor:pointer;text-align:center;font-size:12px;color:#cdd9ea;transition:all .12s;
+  }
+  .vue-btn:hover{background:#26344a;}
+  .vue-btn.on{border-color:var(--bleu);background:#1e3147;color:#bcd6f5;}
+  .vue-btn .vi{font-size:18px;display:block;margin-bottom:2px;}
 
   #progress{margin-top:auto;padding-top:14px;}
-  .barre{height:10px;background:#222d3d;border-radius:6px;overflow:hidden;}
-  .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e7d52,#7fe0a8);transition:width .3s;}
-  .barre-txt{font-size:13px;color:#8aa0bd;margin-top:6px;text-align:center;}
+  .barre{height:9px;background:#1c2533;border-radius:6px;overflow:hidden;}
+  .barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vert),var(--vert-clair));transition:width .4s;}
+  .barre-txt{font-size:12.5px;color:#7d90ac;margin-top:6px;text-align:center;}
   .btn-reset{
-    margin-top:12px;width:100%;cursor:pointer;border:none;border-radius:6px;
-    background:#3a2a2a;color:#e0b0b0;padding:9px;font-family:inherit;font-size:14px;
+    margin-top:10px;width:100%;cursor:pointer;border:none;border-radius:7px;
+    background:#2a2030;color:#e0b0c0;padding:9px;font-family:inherit;font-size:13px;
   }
-  .btn-reset:hover{background:#4a3232;}
+  .btn-reset:hover{background:#3a2840;}
 
-  /* ============ ZONE CENTRALE : PLATEAU ============ */
-  #plateau{
-    flex:1;position:relative;
-    background:
-      radial-gradient(circle at 50% 40%, #4a7d68 0%, #2e5546 70%, #1f3b30 100%);
-    display:flex;align-items:center;justify-content:center;
-    cursor:default;
+  /* ============ ZONE CENTRALE ============ */
+  #scene{
+    flex:1;position:relative;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 36%, #4a7d68 0%, #2e5546 60%, #1c3a2e 100%);
+    overflow:hidden;
   }
-  #plateau.outil-actif{cursor:none;}
-  /* grille du tapis */
-  #plateau::before{
-    content:'';position:absolute;inset:0;
-    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-    background-size:40px 40px;
-    pointer-events:none;
+  #scene::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:42px 42px;
   }
-  svg#frog{width:min(80vh,560px);height:auto;overflow:visible;z-index:2;}
+  #scene.outil-actif{cursor:none;}
+  .frog-wrap{position:relative;z-index:2;transition:transform .35s;}
+  svg.frog{width:min(78vh,540px);height:auto;overflow:visible;display:block;}
+  .frog-wrap.zoom{transform:scale(1.45);}
 
   /* curseur outil */
   #curseur{
-    position:fixed;pointer-events:none;z-index:50;
-    font-size:42px;transform:translate(-6px,-34px) rotate(-25deg);
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));
-    display:none;
+    position:fixed;pointer-events:none;z-index:50;font-size:40px;
+    transform:translate(-6px,-32px) rotate(-25deg);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));display:none;
   }
 
-  /* ============ FICHE ORGANE ============ */
-  #fiche{
-    position:absolute;top:0;right:0;bottom:0;width:340px;
-    background:#fdfcf7;color:#16243d;
-    box-shadow:-6px 0 24px rgba(0,0,0,.4);
-    transform:translateX(100%);transition:transform .3s ease;
-    z-index:40;padding:26px 24px;overflow-y:auto;
-  }
-  #fiche.ouverte{transform:translateX(0);}
-  #fiche .ferme{position:absolute;top:14px;right:18px;cursor:pointer;font-size:24px;color:#888;background:none;border:none;}
-  #fiche .emoji{font-size:50px;}
-  #fiche h2{font-size:28px;color:var(--vert-fonce);margin:6px 0 2px;}
-  #fiche .latin{font-style:italic;color:#8a96a8;font-size:15px;margin-bottom:14px;}
-  #fiche .role{font-size:13px;letter-spacing:1px;color:var(--vert);text-transform:uppercase;font-weight:700;margin-bottom:4px;}
-  #fiche p{font-size:17px;line-height:1.5;margin-bottom:14px;}
-  #fiche .lefait{background:#eef6f0;border-left:4px solid var(--vert);padding:10px 14px;border-radius:4px;font-size:15.5px;}
-  #fiche .lefait b{color:var(--vert-fonce);}
-
-  /* toasts / messages */
+  /* messages */
   #msg{
-    position:absolute;top:22px;left:50%;transform:translateX(-50%);
-    background:rgba(20,30,48,.92);color:#dce6f2;
-    padding:11px 26px;border-radius:30px;font-size:17px;z-index:30;
-    border:1px solid #2c3b52;transition:opacity .3s;pointer-events:none;
+    position:absolute;top:18px;left:50%;transform:translateX(-50%);
+    background:rgba(13,19,28,.94);color:#dce6f2;padding:10px 24px;border-radius:30px;
+    font-size:15px;z-index:25;border:1px solid #2c3b52;transition:opacity .3s;pointer-events:none;max-width:80%;text-align:center;
   }
+  /* alerte pédagogique (erreur) */
+  #alerte{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%) translateY(120%);
+    background:#2a1518;border:1px solid #6b2b2b;color:#ffd9d4;padding:12px 18px;border-radius:12px;
+    z-index:26;max-width:480px;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.4);
+  }
+  #alerte.on{transform:translateX(-50%) translateY(0);}
+  #alerte .at{font-weight:700;color:#ff9d92;font-size:13px;margin-bottom:3px;}
+  #alerte .ax{font-size:14px;line-height:1.4;}
+
+  /* hotspots observation externe */
+  .hot{cursor:pointer;}
+  .hot circle,.hot ellipse{transition:all .15s;}
+  .hot:hover .hotmark{stroke:#fff;stroke-width:3;}
+  .hotmark{fill:rgba(127,224,168,.12);stroke:var(--vert-clair);stroke-width:2;stroke-dasharray:5 4;}
+  .hot.done .hotmark{fill:rgba(127,224,168,.30);stroke:var(--vert-clair);stroke-dasharray:none;}
+  .hotlabel{font-family:'Inter';font-size:13px;fill:#fff;font-weight:600;paint-order:stroke;stroke:#13351f;stroke-width:4px;pointer-events:none;opacity:0;transition:opacity .2s;}
+  .hot.done .hotlabel,.hot:hover .hotlabel{opacity:1;}
+  .guide .hotlabel{opacity:.85;}
 
   .pin{cursor:pointer;}
   .organe{cursor:pointer;transition:filter .15s,opacity .4s;}
-  .organe:hover{filter:brightness(1.18) drop-shadow(0 0 6px rgba(255,255,255,.5));}
-  .cache{opacity:0;pointer-events:none;}
-  .badge-fait{position:fixed;pointer-events:none;z-index:45;color:#7fe0a8;font-size:22px;font-weight:700;
-    text-shadow:0 1px 3px #000;animation:flotte 1s ease forwards;}
-  @keyframes flotte{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+  .organe:hover{filter:brightness(1.18) drop-shadow(0 0 6px rgba(255,255,255,.55));}
   .organe.extrait{opacity:0 !important;pointer-events:none;}
+  .organe.lock{pointer-events:none;opacity:.25;filter:grayscale(.5);}
+  .cache{opacity:0;pointer-events:none;}
+  .badge-fait{position:fixed;pointer-events:none;z-index:55;font-weight:700;font-size:20px;
+    text-shadow:0 1px 3px #000;animation:flotte 1s ease forwards;}
+  @keyframes flotte{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-42px)}}
 
-  /* bouton extraire dans la fiche */
+  /* squelette (radiographie) */
+  #squelette{opacity:0;transition:opacity .3s;pointer-events:none;}
+  .frog.radio #squelette{opacity:.9;}
+  .frog.radio #couchePeau,.frog.radio #couchePattes{opacity:.12;}
+  .frog.radio #interieur{opacity:.15;}
+  .frog.transp #couchePeau{opacity:.45;}
+  .frog.transp #ventreClair{opacity:.35;}
+  .frog.transp #interieur{opacity:1 !important;}
+
+  /* ============ FICHE ORGANE (droite) ============ */
+  #fiche{
+    position:absolute;top:0;right:0;bottom:0;width:360px;background:#fdfcf7;color:#16243d;
+    box-shadow:-8px 0 30px rgba(0,0,0,.45);transform:translateX(100%);transition:transform .3s ease;
+    z-index:40;padding:24px 22px;overflow-y:auto;
+  }
+  #fiche.ouverte{transform:translateX(0);}
+  #fiche .ferme{position:absolute;top:12px;right:16px;cursor:pointer;font-size:24px;color:#999;background:none;border:none;}
+  #fiche .schema{
+    background:radial-gradient(circle at 50% 42%,#fff,#eef2f4 75%);border:2px solid #e3e8ea;border-radius:12px;
+    height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;perspective:600px;
+  }
+  #fiche .schema .gros{font-size:84px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2));transition:transform .1s;}
+  #fiche .schema .rot{position:absolute;bottom:8px;right:10px;background:#16243d;color:#fff;border:none;border-radius:7px;
+    padding:6px 10px;font-size:12px;cursor:pointer;display:flex;gap:5px;align-items:center;font-family:inherit;}
+  #fiche h2{font-family:'Crimson Pro',serif;font-size:27px;color:var(--vert-fonce);margin:2px 0 0;}
+  #fiche .latin{font-style:italic;color:#8a96a8;font-size:14px;margin-bottom:12px;}
+  #fiche .lab{font-size:11px;letter-spacing:1px;color:var(--vert);text-transform:uppercase;font-weight:700;margin:12px 0 3px;}
+  #fiche p{font-size:15px;line-height:1.5;color:#2a3647;}
+  #fiche .compare{background:#eef6f0;border-left:4px solid var(--vert);padding:9px 13px;border-radius:5px;font-size:14px;margin-top:4px;}
+  #fiche .compare b{color:var(--vert-fonce);}
+  #fiche .mesures{display:flex;gap:8px;margin-top:12px;}
+  #fiche .mesure{flex:1;background:#f1f4f6;border-radius:8px;padding:8px 10px;text-align:center;}
+  #fiche .mesure .ml{font-size:10px;letter-spacing:.5px;color:#7d8a99;text-transform:uppercase;}
+  #fiche .mesure .mv{font-size:15px;font-weight:700;color:var(--vert-fonce);}
   #btnExtraire{
-    margin-top:16px;width:100%;cursor:pointer;border:none;border-radius:7px;
-    background:var(--vert);color:#fff;font-family:'Crimson Pro',serif;font-weight:700;
-    font-size:17px;padding:12px;box-shadow:0 3px 0 var(--vert-fonce);
+    margin-top:16px;width:100%;cursor:pointer;border:none;border-radius:8px;background:var(--vert);color:#fff;
+    font-family:inherit;font-weight:700;font-size:15px;padding:12px;box-shadow:0 3px 0 var(--vert-fonce);
   }
   #btnExtraire:active{transform:translateY(2px);box-shadow:none;}
   #btnExtraire.fait{background:#5a6b85;box-shadow:0 3px 0 #39455a;cursor:default;}
 
-  /* ===== PLATEAU D'EXAMEN (bas) ===== */
+  /* ============ PLATEAU D'EXAMEN (bas) ============ */
   #plateauExamen{
-    position:absolute;left:0;right:0;bottom:0;z-index:25;
-    background:rgba(16,22,31,.94);border-top:2px solid #2c3b52;
-    padding:10px 16px;display:flex;align-items:center;gap:14px;
-    transform:translateY(110%);transition:transform .35s;
+    position:absolute;left:0;right:0;bottom:0;z-index:24;background:rgba(13,19,28,.95);
+    border-top:1px solid #2c3b52;padding:9px 16px;display:flex;align-items:center;gap:14px;
+    transform:translateY(115%);transition:transform .35s;
   }
   #plateauExamen.visible{transform:translateY(0);}
-  #plateauExamen .titre-pe{font-size:13px;letter-spacing:2px;color:#8aa0bd;text-transform:uppercase;white-space:nowrap;}
-  #cartesExamen{display:flex;gap:10px;flex:1;overflow-x:auto;}
+  #plateauExamen .titre-pe{font-size:11px;letter-spacing:1px;color:#7d90ac;text-transform:uppercase;white-space:nowrap;}
+  #cartesExamen{display:flex;gap:9px;flex:1;overflow-x:auto;padding:2px;}
   .carte-org{
-    background:#fdfcf7;color:#16243d;border-radius:8px;padding:6px 10px;
-    display:flex;align-items:center;gap:9px;cursor:pointer;min-width:150px;
-    border:2px solid transparent;transition:all .12s;
+    background:#fdfcf7;color:#16243d;border-radius:9px;padding:6px 11px;display:flex;align-items:center;gap:9px;
+    cursor:pointer;min-width:152px;border:2px solid transparent;transition:all .12s;
   }
-  .carte-org:hover{border-color:#7fe0a8;transform:translateY(-2px);}
-  .carte-org .ce{font-size:26px;}
-  .carte-org .cn{font-size:15px;font-weight:700;line-height:1.1;}
-  .carte-org .cm{font-size:12px;color:#6f7d92;}
-  .pe-count{font-size:14px;color:#7fe0a8;font-weight:700;white-space:nowrap;}
+  .carte-org:hover{border-color:var(--vert-clair);transform:translateY(-2px);}
+  .carte-org .ce{font-size:24px;} .carte-org .cn{font-size:14px;font-weight:700;line-height:1.05;}
+  .carte-org .cm{font-size:11px;color:#6f7d92;}
+  .pe-count{font-size:13px;color:var(--vert-clair);font-weight:700;white-space:nowrap;}
+  .pe-next{background:var(--vert);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-family:inherit;
+    font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;}
+  .pe-next:hover{filter:brightness(1.08);}
 
-  /* ===== LOUPE (modale d'observation) ===== */
-  #loupe{
-    position:fixed;inset:0;z-index:60;background:rgba(8,12,18,.82);
-    display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px);
+  /* ============ OVERLAYS (intro/quiz/rapport/loupe/journal) ============ */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(8,12,18,.86);display:none;
+    align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px;
   }
-  #loupe.ouvert{display:flex;}
-  .loupe-box{
-    background:#fdfcf7;color:#16243d;border-radius:14px;max-width:520px;width:92%;
-    padding:26px 28px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  .overlay.ouvert{display:flex;}
+  .card{
+    background:#fdfcf7;color:#16243d;border-radius:16px;max-width:640px;width:100%;
+    max-height:90vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.6);position:relative;
   }
-  .loupe-box .ferme2{position:absolute;top:12px;right:16px;cursor:pointer;font-size:26px;color:#888;background:none;border:none;}
+  .card .ferme2{position:absolute;top:12px;right:16px;cursor:pointer;font-size:26px;color:#999;background:none;border:none;z-index:2;}
+  .card-head{padding:26px 30px 14px;border-bottom:1px solid #eee;}
+  .card-head h1{font-family:'Crimson Pro',serif;font-size:32px;color:var(--vert-fonce);line-height:1.1;}
+  .card-head .sub{color:#7d8a99;font-size:15px;margin-top:4px;}
+  .card-body{padding:20px 30px 26px;}
+
+  /* intro */
+  .obj-list{list-style:none;margin:8px 0;}
+  .obj-list li{padding:7px 0 7px 30px;position:relative;font-size:15px;line-height:1.4;border-bottom:1px solid #f0f0ea;}
+  .obj-list li:before{content:'';position:absolute;left:4px;top:11px;width:14px;height:14px;border-radius:50%;background:var(--vert);}
+  .obj-list.sec li:before{background:var(--rouge);}
+  .obj-list.tools li:before{background:var(--bleu);}
+  .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px;}
+  .intro-grid h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--vert-fonce);margin-bottom:4px;}
+  .mode-row{display:flex;gap:12px;margin:16px 0 4px;}
+  .mode-card{
+    flex:1;border:2px solid #d8ddE0;border-radius:12px;padding:14px;cursor:pointer;transition:all .12s;
+  }
+  .mode-card:hover{border-color:var(--vert);}
+  .mode-card.sel{border-color:var(--vert);background:#eef6f0;box-shadow:0 0 0 3px rgba(46,157,98,.15);}
+  .mode-card .mt{font-weight:700;font-size:16px;}
+  .mode-card .md{font-size:13px;color:#6f7d92;margin-top:3px;line-height:1.35;}
+  .btn-go{
+    margin-top:18px;width:100%;border:none;border-radius:10px;background:var(--vert);color:#fff;
+    font-family:inherit;font-weight:700;font-size:18px;padding:15px;cursor:pointer;box-shadow:0 4px 0 var(--vert-fonce);
+  }
+  .btn-go:active{transform:translateY(2px);box-shadow:none;}
+
+  /* quiz */
+  .q-prog{font-size:13px;color:#7d8a99;margin-bottom:8px;}
+  .q-text{font-size:19px;font-weight:600;line-height:1.35;margin-bottom:16px;font-family:'Crimson Pro',serif;}
+  .q-opts{display:flex;flex-direction:column;gap:10px;}
+  .q-opt{
+    border:2px solid #dde2e5;border-radius:10px;padding:13px 16px;cursor:pointer;font-size:15px;transition:all .12s;display:flex;align-items:center;gap:10px;
+  }
+  .q-opt:hover{border-color:var(--vert);background:#f5faf6;}
+  .q-opt.good{border-color:var(--vert);background:#e4f6ea;}
+  .q-opt.bad{border-color:var(--rouge);background:#fbe9e7;}
+  .q-opt .lt{width:24px;height:24px;border-radius:6px;background:#eef0f2;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+  .q-feedback{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.4;display:none;}
+  .q-feedback.show{display:block;}
+  .q-feedback.ok{background:#e4f6ea;border-left:4px solid var(--vert);}
+  .q-feedback.ko{background:#fbe9e7;border-left:4px solid var(--rouge);}
+  .q-next{margin-top:14px;float:right;border:none;border-radius:9px;background:var(--vert);color:#fff;font-family:inherit;
+    font-weight:700;font-size:15px;padding:11px 24px;cursor:pointer;display:none;}
+  .q-next.show{display:block;}
+  /* quiz drag-drop */
+  .dd-zone{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 14px;}
+  .dd-label{background:#eef6f0;border:2px solid var(--vert);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:600;cursor:grab;color:var(--vert-fonce);}
+  .dd-label.placed{opacity:.3;cursor:default;}
+  .dd-target{border:2px dashed #c5ccd2;border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;}
+  .dd-target.over{border-color:var(--vert);background:#f1faf3;}
+  .dd-target.ok{border-style:solid;border-color:var(--vert);background:#e4f6ea;}
+  .dd-target .dt-desc{font-size:14px;color:#445;}
+  .dd-target .dt-slot{min-width:120px;text-align:center;font-size:13px;color:#9aa6b2;font-style:italic;}
+  .dd-target.ok .dt-slot{color:var(--vert-fonce);font-weight:700;font-style:normal;}
+
+  /* rapport */
+  .medaille{text-align:center;margin:6px 0 14px;}
+  .medaille .mm{font-size:80px;line-height:1;}
+  .medaille .mt{font-family:'Crimson Pro',serif;font-size:30px;color:var(--vert-fonce);font-weight:700;}
+  .rap-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0;}
+  .rap-stat{background:#f1f4f6;border-radius:10px;padding:14px;text-align:center;}
+  .rap-stat .rv{font-size:26px;font-weight:800;}
+  .rap-stat .rl{font-size:11px;letter-spacing:1px;color:#7d8a99;text-transform:uppercase;margin-top:2px;}
+  .rap-check{margin:10px 0;}
+  .rap-check h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--vert-fonce);margin-bottom:6px;}
+  .rap-org{display:inline-flex;align-items:center;gap:5px;background:#eef6f0;border-radius:16px;padding:5px 11px;font-size:13px;margin:3px;}
+  .name-in{width:100%;border:2px solid #d8ddE0;border-radius:9px;padding:11px 14px;font-size:15px;font-family:inherit;margin-bottom:4px;}
+
+  /* journal */
+  #journal{
+    position:fixed;top:0;right:0;bottom:0;width:340px;background:#11161f;border-left:1px solid #233047;
+    z-index:58;transform:translateX(100%);transition:transform .3s;padding:18px 16px;overflow-y:auto;
+  }
+  #journal.ouvert{transform:translateX(0);}
+  #journal h2{font-family:'Caveat',cursive;font-size:28px;color:var(--vert-clair);}
+  #journal .jx{position:absolute;top:14px;right:16px;cursor:pointer;font-size:22px;color:#888;background:none;border:none;}
+  .jlog{margin-top:14px;display:flex;flex-direction:column;gap:2px;}
+  .jline{font-size:13px;color:#aebfd6;padding:6px 0;border-bottom:1px solid #1c2533;line-height:1.35;display:flex;gap:8px;}
+  .jline .jt{color:#62748f;font-variant-numeric:tabular-nums;flex-shrink:0;}
+  .jline .ji{flex:1;}
+
   .loupe-scene{
-    background:radial-gradient(circle at 50% 45%, #fff 0%, #e8eef3 70%, #d2dce4 100%);
-    border:3px solid #cdd6df;border-radius:50%/45%;
-    height:210px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:8px;
+    background:radial-gradient(circle at 50% 45%,#fff,#e8eef3 70%,#d2dce4 100%);
+    border:3px solid #cdd6df;border-radius:50%/42%;height:200px;display:flex;align-items:center;
+    justify-content:center;position:relative;overflow:hidden;margin-bottom:10px;perspective:700px;
   }
-  .loupe-scene .gros{font-size:120px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:pulse 2.5s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-  .regle{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:80%;height:16px;
+  .loupe-scene .gros{font-size:110px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));}
+  .regle{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:80%;height:14px;
     background:repeating-linear-gradient(90deg,#16243d 0,#16243d 1px,transparent 1px,transparent 20px);
     border-bottom:2px solid #16243d;opacity:.5;}
-  .loupe-box h2{color:var(--vert-fonce);font-size:26px;margin:8px 0 2px;}
-  .mesures{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;}
-  .mesure{flex:1;min-width:120px;background:#eef6f0;border-radius:8px;padding:9px 12px;}
-  .mesure .ml{font-size:12px;letter-spacing:1px;color:var(--vert);text-transform:uppercase;}
-  .mesure .mv{font-size:19px;font-weight:700;color:var(--vert-fonce);}
+
+  @media(max-width:880px){
+    #cote{display:none;} .intro-grid{grid-template-columns:1fr;}
+  }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- ===== CÔTÉ : ÉTAPE + OUTILS ===== -->
-  <aside id="cote">
-    <h1>Dissection de la grenouille</h1>
-    <div class="sous">Travaux Pratiques — Sciences de la Vie</div>
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <span class="logo">🐸 Dissection SVT</span>
+    <span class="phase-pill">Phase <b id="phaseNum">1</b>/5 · <span id="phaseNom">Introduction</span></span>
+    <span class="spacer"></span>
+    <div class="stat"><span class="l">Score</span><span class="v sc" id="hudScore">0</span></div>
+    <div class="stat"><span class="l">Précision</span><span class="v pr" id="hudPrec">—</span></div>
+    <div class="stat"><span class="l">Temps</span><span class="v tm" id="hudTime">0:00</span></div>
+    <span class="modepill" id="hudMode">Mode guidé</span>
+    <button class="hbtn" onclick="ouvrirJournal()">📓 Journal</button>
+  </div>
 
-    <div class="bloc-etape">
-      <div class="et-num">Étape <span id="etNum">1</span> / 4</div>
-      <div class="et-txt" id="etTxt">Épingle la grenouille : clique sur les 4 pattes pour la fixer sur le plateau.</div>
-    </div>
-
-    <div class="titre-outils">Instruments</div>
-    <div class="outils" id="boiteOutils">
-      <div class="outil" data-outil="epingle">
-        <span class="ic">📌</span>
-        <div><div class="nom">Épingles</div><div class="desc">Fixer l'animal</div></div>
+  <div id="main">
+    <!-- ===== CÔTÉ ===== -->
+    <aside id="cote">
+      <div class="bloc-etape">
+        <div class="et-num">Étape <span id="etNum">1</span></div>
+        <div class="et-txt" id="etTxt">Clique « Commencer » pour débuter le TP.</div>
       </div>
-      <div class="outil" data-outil="scalpel">
-        <span class="ic">🔪</span>
-        <div><div class="nom">Scalpel</div><div class="desc">Inciser la peau</div></div>
+
+      <div class="titre-sec">Instruments</div>
+      <div class="outils" id="boiteOutils">
+        <div class="outil" data-outil="loupe-obs"><span class="ic">🔍</span><div><div class="nom">Loupe</div><div class="desc">Observer l'extérieur</div></div></div>
+        <div class="outil" data-outil="epingle"><span class="ic">📌</span><div><div class="nom">Épingles</div><div class="desc">Fixer l'animal</div></div></div>
+        <div class="outil" data-outil="scalpel"><span class="ic">🔪</span><div><div class="nom">Scalpel</div><div class="desc">Inciser la peau</div></div></div>
+        <div class="outil" data-outil="pince"><span class="ic">🤏</span><div><div class="nom">Pince</div><div class="desc">Écarter / saisir</div></div></div>
+        <div class="outil" data-outil="sonde"><span class="ic">🩹</span><div><div class="nom">Sonde</div><div class="desc">Soulever un organe</div></div></div>
       </div>
-      <div class="outil" data-outil="pince">
-        <span class="ic">🤏</span>
-        <div><div class="nom">Pince</div><div class="desc">Écarter / observer</div></div>
+
+      <div class="titre-sec">Modes d'observation</div>
+      <div id="vues">
+        <div class="vue-btn" data-vue="zoom"><span class="vi">🔎</span>Zoom</div>
+        <div class="vue-btn" data-vue="transp"><span class="vi">👻</span>Transparent</div>
+        <div class="vue-btn" data-vue="radio"><span class="vi">🦴</span>Radio</div>
       </div>
-    </div>
 
-    <div id="progress">
-      <div class="barre"><i id="barreFill"></i></div>
-      <div class="barre-txt" id="barreTxt">0 / 6 organes identifiés</div>
-      <button class="btn-reset" onclick="resetTout()">↺ Recommencer la dissection</button>
-    </div>
-  </aside>
+      <div id="progress">
+        <div class="barre"><i id="barreFill"></i></div>
+        <div class="barre-txt" id="barreTxt">0 / 0</div>
+        <button class="btn-reset" onclick="resetTout()">↺ Recommencer le TP</button>
+      </div>
+    </aside>
 
-  <!-- ===== PLATEAU ===== -->
-  <div id="plateau">
-    <div id="msg">Sélectionne un instrument pour commencer.</div>
+    <!-- ===== SCENE ===== -->
+    <div id="scene">
+      <div id="msg">Bienvenue au laboratoire.</div>
+      <div id="alerte"><div class="at">⚠ Erreur de manipulation</div><div class="ax" id="alerteTxt"></div></div>
 
-    <!-- GRENOUILLE (vue ventrale, sur le dos) -->
-    <svg id="frog" viewBox="0 0 400 560">
-      <defs>
-        <radialGradient id="peau" cx="48%" cy="32%" r="72%">
-          <stop offset="0%" stop-color="#a8d178"/>
-          <stop offset="55%" stop-color="#82ab50"/>
-          <stop offset="100%" stop-color="#557d36"/>
-        </radialGradient>
-        <linearGradient id="ventre" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f6f2df"/>
-          <stop offset="55%" stop-color="#ece6cd"/>
-          <stop offset="100%" stop-color="#dcd4b2"/>
-        </linearGradient>
-        <linearGradient id="voletInt" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#c98f86"/>
-          <stop offset="22%" stop-color="#e9ddc4"/>
-          <stop offset="100%" stop-color="#efe9d2"/>
-        </linearGradient>
-        <radialGradient id="cavite" cx="50%" cy="42%" r="62%">
-          <stop offset="0%" stop-color="#bd5c54"/>
-          <stop offset="70%" stop-color="#9a4540"/>
-          <stop offset="100%" stop-color="#79332f"/>
-        </radialGradient>
-        <radialGradient id="gLung" cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stop-color="#f6b9c0"/>
-          <stop offset="60%" stop-color="#e295a0"/>
-          <stop offset="100%" stop-color="#c4727f"/>
-        </radialGradient>
-        <linearGradient id="gLiver" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0%" stop-color="#9a4a40"/>
-          <stop offset="55%" stop-color="#74332c"/>
-          <stop offset="100%" stop-color="#552520"/>
-        </linearGradient>
-        <radialGradient id="gHeart" cx="42%" cy="30%" r="80%">
-          <stop offset="0%" stop-color="#e07a72"/>
-          <stop offset="55%" stop-color="#c54a44"/>
-          <stop offset="100%" stop-color="#9a2f2b"/>
-        </radialGradient>
-        <radialGradient id="gStomach" cx="40%" cy="30%" r="80%">
-          <stop offset="0%" stop-color="#f0cba0"/>
-          <stop offset="100%" stop-color="#c99f6e"/>
-        </radialGradient>
-        <radialGradient id="gGall" cx="40%" cy="32%" r="80%">
-          <stop offset="0%" stop-color="#8fd07a"/>
-          <stop offset="100%" stop-color="#3f8a3f"/>
-        </radialGradient>
-        <filter id="ombreFrog" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/>
-        </filter>
-        <radialGradient id="sheen" cx="40%" cy="28%" r="55%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-        <clipPath id="corpsClip">
-          <path d="M200 72 C250 74 282 112 282 152 C304 178 324 214 322 300
-                   C320 384 292 434 250 458 C222 474 178 474 150 458
-                   C108 434 80 384 78 300 C76 214 96 178 118 152
-                   C118 112 150 74 200 72 Z"/>
-        </clipPath>
-      </defs>
-
-      <g filter="url(#ombreFrog)">
-        <!-- ===== PATTES ARRIÈRE (cuisse + tibia + pied palmé) ===== -->
-        <g fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5" stroke-linejoin="round">
-          <!-- gauche -->
-          <path d="M120 415 Q70 430 60 475 Q58 500 78 505 Q120 470 140 440 Z"/>
-          <path d="M75 478 Q55 515 70 545 Q92 548 108 520 Q92 498 95 480 Z"/>
-          <!-- pied palmé gauche (orteils) -->
-          <path d="M70 540 Q60 560 72 566 L78 545 Z M82 545 Q78 566 90 568 L92 548 Z
-                   M96 547 Q96 566 108 564 L104 545 Z" fill="#6f9a48"/>
-          <path d="M68 540 Q88 552 104 545" fill="none" stroke="#6f9a48" stroke-width="9" stroke-linecap="round" opacity=".55"/>
-          <!-- droite -->
-          <path d="M280 415 Q330 430 340 475 Q342 500 322 505 Q280 470 260 440 Z"/>
-          <path d="M325 478 Q345 515 330 545 Q308 548 292 520 Q308 498 305 480 Z"/>
-          <path d="M330 540 Q340 560 328 566 L322 545 Z M318 545 Q322 566 310 568 L308 548 Z
-                   M304 547 Q304 566 292 564 L296 545 Z" fill="#6f9a48"/>
-          <path d="M332 540 Q312 552 296 545" fill="none" stroke="#6f9a48" stroke-width="9" stroke-linecap="round" opacity=".55"/>
-        </g>
-
-        <!-- ===== PATTES AVANT (bras court + main 4 doigts) ===== -->
-        <g fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5" stroke-linejoin="round">
-          <path d="M128 185 Q80 168 58 188 Q50 205 66 212 Q108 205 138 205 Z"/>
-          <path d="M55 188 Q40 192 38 205 M62 190 Q47 198 46 212 M70 192 Q57 204 58 216 M78 194 Q68 208 70 218"
-                fill="none" stroke="#6f9a48" stroke-width="6" stroke-linecap="round"/>
-          <path d="M272 185 Q320 168 342 188 Q350 205 334 212 Q292 205 262 205 Z"/>
-          <path d="M345 188 Q360 192 362 205 M338 190 Q353 198 354 212 M330 192 Q343 204 342 216 M322 194 Q332 208 330 218"
-                fill="none" stroke="#6f9a48" stroke-width="6" stroke-linecap="round"/>
-        </g>
-
-        <!-- ===== CORPS + TÊTE (silhouette) ===== -->
-        <path d="M200 72 C250 74 282 112 282 152 C304 178 324 214 322 300
-                 C320 384 292 434 250 458 C222 474 178 474 150 458
-                 C108 434 80 384 78 300 C76 214 96 178 118 152
-                 C118 112 150 74 200 72 Z"
-              fill="url(#peau)" stroke="#4a6e30" stroke-width="3"/>
-
-        <!-- mouchetures de peau (clippées au corps) -->
-        <g clip-path="url(#corpsClip)" fill="#46682b" opacity="0.5">
-          <ellipse cx="150" cy="200" rx="13" ry="9" transform="rotate(20 150 200)"/>
-          <ellipse cx="255" cy="215" rx="11" ry="8" transform="rotate(-25 255 215)"/>
-          <ellipse cx="135" cy="300" rx="15" ry="10" transform="rotate(35 135 300)"/>
-          <ellipse cx="270" cy="320" rx="14" ry="9" transform="rotate(-20 270 320)"/>
-          <ellipse cx="160" cy="410" rx="12" ry="8" transform="rotate(15 160 410)"/>
-          <ellipse cx="248" cy="420" rx="11" ry="8" transform="rotate(-30 248 420)"/>
-          <ellipse cx="205" cy="135" rx="9" ry="7"/>
-          <ellipse cx="120" cy="360" rx="9" ry="6" transform="rotate(40 120 360)"/>
-          <ellipse cx="285" cy="370" rx="9" ry="6" transform="rotate(-40 285 370)"/>
-        </g>
-        <!-- reflet humide -->
-        <ellipse cx="165" cy="170" rx="70" ry="90" fill="url(#sheen)" clip-path="url(#corpsClip)"/>
-
-        <!-- yeux bombés + narines + bouche -->
-        <ellipse cx="150" cy="118" rx="22" ry="19" fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5"/>
-        <ellipse cx="250" cy="118" rx="22" ry="19" fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5"/>
-        <path d="M134 118 Q150 110 166 118" fill="none" stroke="#2f4a1d" stroke-width="2.5"/>
-        <path d="M234 118 Q250 110 266 118" fill="none" stroke="#2f4a1d" stroke-width="2.5"/>
-        <circle cx="190" cy="92" r="3.5" fill="#33501f"/>
-        <circle cx="210" cy="92" r="3.5" fill="#33501f"/>
-        <path d="M165 140 Q200 158 235 140" fill="none" stroke="#3c5a25" stroke-width="2.5" opacity=".7"/>
-      </g>
-
-      <!-- ventre clair -->
-      <path id="ventreClair"
-            d="M200 150 C242 152 262 196 264 300 C262 384 238 432 200 448
-               C162 432 138 384 136 300 C138 196 158 152 200 150 Z"
-            fill="url(#ventre)" stroke="#cabf94" stroke-width="2"/>
-      <!-- plis ventraux -->
-      <path d="M200 165 Q210 300 200 440 M170 200 Q175 300 172 410 M230 200 Q225 300 228 410"
-            fill="none" stroke="#cabf94" stroke-width="1.4" opacity=".55"/>
-
-      <!-- ===== COUCHE PEAU OUVERTE (volets) - cachée au départ ===== -->
-      <g id="voletGauche" class="cache" style="transition:transform .6s;transform-origin:200px 300px;">
-        <path d="M200 152 C160 156 140 196 138 300 C140 384 162 430 200 446 L200 152 Z"
-              fill="url(#voletInt)" stroke="#b88f6a" stroke-width="2"/>
-        <path d="M200 160 L200 440" stroke="#a86b5a" stroke-width="3" opacity=".5"/>
-      </g>
-      <g id="voletDroit" class="cache" style="transition:transform .6s;transform-origin:200px 300px;">
-        <path d="M200 152 C240 156 260 196 262 300 C260 384 238 430 200 446 L200 152 Z"
-              fill="url(#voletInt)" stroke="#b88f6a" stroke-width="2"
-              transform="scale(-1,1) translate(-400,0)"/>
-        <path d="M200 160 L200 440" stroke="#a86b5a" stroke-width="3" opacity=".5"/>
-      </g>
-
-      <!-- ===== CAVITÉ INTERNE + ORGANES - cachée au départ ===== -->
-      <g id="interieur" class="cache">
-        <!-- cavité (paroi interne humide) -->
-        <path d="M200 168 C236 170 254 210 256 300 C254 380 232 424 200 438
-                 C168 424 146 380 144 300 C146 210 164 170 200 168 Z"
-              fill="url(#cavite)"/>
-        <path d="M158 300 Q200 290 242 300" fill="none" stroke="#7a322e" stroke-width="1.5" opacity=".5"/>
-
-        <!-- CORPS GRAS (corps adipeux jaunes, derrière) -->
-        <g opacity=".9">
-          <path d="M156 250 q-10 26 -3 64 q4 14 14 16" fill="none" stroke="#f0d65e" stroke-width="9" stroke-linecap="round"/>
-          <path d="M150 256 q-8 24 -2 58" fill="none" stroke="#e6c648" stroke-width="6" stroke-linecap="round"/>
-          <path d="M244 250 q10 26 3 64 q-4 14 -14 16" fill="none" stroke="#f0d65e" stroke-width="9" stroke-linecap="round"/>
-          <path d="M250 256 q8 24 2 58" fill="none" stroke="#e6c648" stroke-width="6" stroke-linecap="round"/>
-        </g>
-
-        <!-- POUMONS (2 sacs spongieux) -->
-        <g class="organe" data-org="poumons">
-          <path d="M176 235 q-26 -22 -22 8 q2 34 22 46 q14 -4 14 -28 q0 -20 -14 -26 Z"
-                fill="url(#gLung)" stroke="#b06b78" stroke-width="2"/>
-          <path d="M224 235 q26 -22 22 8 q-2 34 -22 46 q-14 -4 -14 -28 q0 -20 14 -26 Z"
-                fill="url(#gLung)" stroke="#b06b78" stroke-width="2"/>
-          <g fill="#c4727f" opacity=".5">
-            <circle cx="166" cy="252" r="2.5"/><circle cx="172" cy="265" r="2.5"/><circle cx="160" cy="270" r="2.2"/>
-            <circle cx="234" cy="252" r="2.5"/><circle cx="228" cy="265" r="2.5"/><circle cx="240" cy="270" r="2.2"/>
+      <div class="frog-wrap" id="frogWrap">
+        <!-- ============ VUE DORSALE (observation externe) ============ -->
+        <svg id="frogDorsal" class="frog" viewBox="0 0 400 560" style="display:none">
+          <defs>
+            <radialGradient id="d_peau" cx="48%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#86b85a"/><stop offset="55%" stop-color="#5e9138"/><stop offset="100%" stop-color="#3c6624"/>
+            </radialGradient>
+            <radialGradient id="d_sheen" cx="40%" cy="26%" r="55%">
+              <stop offset="0%" stop-color="#fff" stop-opacity=".4"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="d_ombre" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".35"/></filter>
+            <clipPath id="d_clip"><path d="M200 70 C252 72 286 110 286 152 C308 178 330 214 328 300 C326 388 296 440 250 462 C222 478 178 478 150 462 C104 440 74 388 72 300 C70 214 92 178 114 152 C114 110 148 72 200 70 Z"/></clipPath>
+          </defs>
+          <g filter="url(#d_ombre)">
+            <!-- pattes arrière -->
+            <g fill="url(#d_peau)" stroke="#2f5018" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M118 420 Q66 436 56 482 Q54 508 76 512 Q120 474 140 444 Z"/>
+              <path d="M72 484 Q52 522 68 552 Q92 555 108 526 Q90 502 94 484 Z"/>
+              <path d="M66 548 Q56 568 70 574 L78 552 Z M82 553 Q78 574 92 576 L94 556 Z M98 555 Q98 574 110 572 L106 553 Z" fill="#4f7a28"/>
+              <path d="M282 420 Q334 436 344 482 Q346 508 324 512 Q280 474 260 444 Z"/>
+              <path d="M328 484 Q348 522 332 552 Q308 555 292 526 Q310 502 306 484 Z"/>
+              <path d="M334 548 Q344 568 330 574 L322 552 Z M318 553 Q322 574 308 576 L306 556 Z M302 555 Q302 574 290 572 L294 553 Z" fill="#4f7a28"/>
+            </g>
+            <!-- pattes avant -->
+            <g fill="url(#d_peau)" stroke="#2f5018" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M126 188 Q78 170 56 190 Q48 208 64 215 Q108 207 138 207 Z"/>
+              <path d="M274 188 Q322 170 344 190 Q352 208 336 215 Q292 207 262 207 Z"/>
+            </g>
+            <!-- corps -->
+            <path d="M200 70 C252 72 286 110 286 152 C308 178 330 214 328 300 C326 388 296 440 250 462 C222 478 178 478 150 462 C104 440 74 388 72 300 C70 214 92 178 114 152 C114 110 148 72 200 70 Z" fill="url(#d_peau)" stroke="#2f5018" stroke-width="3"/>
+            <!-- crêtes dorsales + mouchetures -->
+            <g clip-path="url(#d_clip)">
+              <path d="M165 150 Q150 300 168 450 M235 150 Q250 300 232 450" fill="none" stroke="#79a84f" stroke-width="6" opacity=".5"/>
+              <g fill="#2f4f1a" opacity=".55">
+                <ellipse cx="150" cy="210" rx="14" ry="10" transform="rotate(20 150 210)"/><ellipse cx="255" cy="220" rx="12" ry="9" transform="rotate(-25 255 220)"/>
+                <ellipse cx="135" cy="310" rx="16" ry="11" transform="rotate(35 135 310)"/><ellipse cx="272" cy="325" rx="15" ry="10" transform="rotate(-20 272 325)"/>
+                <ellipse cx="160" cy="415" rx="13" ry="9"/><ellipse cx="246" cy="425" rx="12" ry="9"/><ellipse cx="200" cy="360" rx="11" ry="8"/>
+              </g>
+              <ellipse cx="165" cy="160" rx="70" ry="90" fill="url(#d_sheen)"/>
+            </g>
           </g>
-        </g>
+          <!-- museau + bouche -->
+          <path d="M168 96 Q200 78 232 96" fill="none" stroke="#2f4f1a" stroke-width="2.5" opacity=".6"/>
+          <!-- ====== HOTSPOTS (ajoutés/positionnés ici) ====== -->
+          <g id="dorsalHots">
+            <!-- yeux (bombés) -->
+            <g class="hot" data-ext="yeux">
+              <ellipse cx="150" cy="116" rx="26" ry="22" fill="#2c4718"/>
+              <circle cx="150" cy="113" r="13" fill="#1a1208"/><circle cx="150" cy="113" r="9" fill="#c9a227"/><ellipse cx="150" cy="113" rx="3" ry="9" fill="#1a1208"/><circle cx="146" cy="108" r="3" fill="#fff" opacity=".8"/>
+              <ellipse cx="250" cy="116" rx="26" ry="22" fill="#2c4718"/>
+              <circle cx="250" cy="113" r="13" fill="#1a1208"/><circle cx="250" cy="113" r="9" fill="#c9a227"/><ellipse cx="250" cy="113" rx="3" ry="9" fill="#1a1208"/><circle cx="246" cy="108" r="3" fill="#fff" opacity=".8"/>
+              <ellipse class="hotmark" cx="200" cy="116" rx="74" ry="30" fill="none"/>
+              <text class="hotlabel" x="200" y="74" text-anchor="middle">Yeux</text>
+            </g>
+            <!-- narines -->
+            <g class="hot" data-ext="narines">
+              <circle cx="190" cy="90" r="3" fill="#23380f"/><circle cx="210" cy="90" r="3" fill="#23380f"/>
+              <ellipse class="hotmark" cx="200" cy="90" rx="22" ry="13"/>
+              <text class="hotlabel" x="200" y="58" text-anchor="middle">Narines</text>
+            </g>
+            <!-- tympan -->
+            <g class="hot" data-ext="tympan">
+              <circle cx="120" cy="150" r="12" fill="#5e7a3a" stroke="#3c5520" stroke-width="2"/><circle cx="120" cy="150" r="5" fill="#4a6230"/>
+              <circle cx="280" cy="150" r="12" fill="#5e7a3a" stroke="#3c5520" stroke-width="2"/><circle cx="280" cy="150" r="5" fill="#4a6230"/>
+              <ellipse class="hotmark" cx="120" cy="150" rx="18" ry="18"/>
+              <text class="hotlabel" x="120" y="184" text-anchor="middle">Tympan</text>
+            </g>
+            <!-- membre antérieur -->
+            <g class="hot" data-ext="anterieur">
+              <ellipse class="hotmark" cx="318" cy="200" rx="34" ry="22" transform="rotate(-18 318 200)"/>
+              <text class="hotlabel" x="338" y="178" text-anchor="middle">Membre ant.</text>
+            </g>
+            <!-- membre postérieur -->
+            <g class="hot" data-ext="posterieur">
+              <ellipse class="hotmark" cx="86" cy="510" rx="40" ry="30" transform="rotate(28 86 510)"/>
+              <text class="hotlabel" x="86" y="556" text-anchor="middle">Membre post.</text>
+            </g>
+            <!-- cloaque -->
+            <g class="hot" data-ext="cloaque">
+              <ellipse cx="200" cy="452" rx="6" ry="9" fill="#2f4f1a"/>
+              <ellipse class="hotmark" cx="200" cy="452" rx="20" ry="20"/>
+              <text class="hotlabel" x="200" y="490" text-anchor="middle">Cloaque</text>
+            </g>
+          </g>
+        </svg>
 
-        <!-- COEUR (ventricule + 2 oreillettes) -->
-        <g class="organe" data-org="coeur">
-          <path d="M200 244 Q182 230 188 212 Q200 222 212 212 Q218 230 200 244 Z" fill="#8f2f2c"/>
-          <path d="M200 200 Q190 198 188 210 Q194 222 200 226 Q206 222 212 210 Q210 198 200 200 Z"
-                fill="url(#gHeart)" stroke="#7d2522" stroke-width="2"/>
-          <ellipse cx="200" cy="207" rx="6" ry="5" fill="#f0a59c" opacity=".6"/>
-        </g>
+        <!-- ============ VUE VENTRALE (dissection) ============ -->
+        <svg id="frogVentral" class="frog" viewBox="0 0 400 560" style="display:none">
+          <defs>
+            <radialGradient id="peau" cx="48%" cy="32%" r="72%"><stop offset="0%" stop-color="#a8d178"/><stop offset="55%" stop-color="#82ab50"/><stop offset="100%" stop-color="#557d36"/></radialGradient>
+            <linearGradient id="ventre" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6f2df"/><stop offset="55%" stop-color="#ece6cd"/><stop offset="100%" stop-color="#dcd4b2"/></linearGradient>
+            <linearGradient id="voletInt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c98f86"/><stop offset="22%" stop-color="#e9ddc4"/><stop offset="100%" stop-color="#efe9d2"/></linearGradient>
+            <radialGradient id="cavite" cx="50%" cy="42%" r="62%"><stop offset="0%" stop-color="#bd5c54"/><stop offset="70%" stop-color="#9a4540"/><stop offset="100%" stop-color="#79332f"/></radialGradient>
+            <radialGradient id="gLung" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#f6b9c0"/><stop offset="60%" stop-color="#e295a0"/><stop offset="100%" stop-color="#c4727f"/></radialGradient>
+            <linearGradient id="gLiver" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#9a4a40"/><stop offset="55%" stop-color="#74332c"/><stop offset="100%" stop-color="#552520"/></linearGradient>
+            <radialGradient id="gHeart" cx="42%" cy="30%" r="80%"><stop offset="0%" stop-color="#e07a72"/><stop offset="55%" stop-color="#c54a44"/><stop offset="100%" stop-color="#9a2f2b"/></radialGradient>
+            <radialGradient id="gStomach" cx="40%" cy="30%" r="80%"><stop offset="0%" stop-color="#f0cba0"/><stop offset="100%" stop-color="#c99f6e"/></radialGradient>
+            <radialGradient id="gGall" cx="40%" cy="32%" r="80%"><stop offset="0%" stop-color="#8fd07a"/><stop offset="100%" stop-color="#3f8a3f"/></radialGradient>
+            <radialGradient id="gSpleen" cx="40%" cy="32%" r="80%"><stop offset="0%" stop-color="#b0433f"/><stop offset="100%" stop-color="#7a2420"/></radialGradient>
+            <radialGradient id="gKidney" cx="40%" cy="30%" r="80%"><stop offset="0%" stop-color="#8a5a4a"/><stop offset="100%" stop-color="#5c382c"/></radialGradient>
+            <radialGradient id="gBladder" cx="42%" cy="34%" r="80%"><stop offset="0%" stop-color="#cfe3f0"/><stop offset="100%" stop-color="#8fb3cc"/></radialGradient>
+            <radialGradient id="gPancreas" cx="40%" cy="32%" r="80%"><stop offset="0%" stop-color="#f0dcb0"/><stop offset="100%" stop-color="#c9a86e"/></radialGradient>
+            <filter id="ombreFrog" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/></filter>
+            <radialGradient id="sheen" cx="40%" cy="28%" r="55%"><stop offset="0%" stop-color="#fff" stop-opacity="0.5"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <clipPath id="corpsClip"><path d="M200 72 C250 74 282 112 282 152 C304 178 324 214 322 300 C320 384 292 434 250 458 C222 474 178 474 150 458 C108 434 80 384 78 300 C76 214 96 178 118 152 C118 112 150 74 200 72 Z"/></clipPath>
+          </defs>
 
-        <!-- FOIE (3 lobes glissants, brun-rouge) -->
-        <g class="organe" data-org="foie">
-          <path d="M200 252 C176 244 158 256 158 280 C158 312 176 330 200 332
-                   C224 330 242 312 242 280 C242 256 224 244 200 252 Z"
-                fill="url(#gLiver)" stroke="#4f2620" stroke-width="2"/>
-          <path d="M200 250 L200 332" stroke="#4f2620" stroke-width="1.6" opacity=".6"/>
-          <path d="M179 256 Q172 290 182 326 M221 256 Q228 290 218 326"
-                fill="none" stroke="#4f2620" stroke-width="1.3" opacity=".45"/>
-          <ellipse cx="184" cy="268" rx="14" ry="9" fill="#a85549" opacity=".4"/>
-        </g>
+          <!-- squelette (radiographie) -->
+          <g id="squelette" stroke="#dfe9f2" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M200 96 L200 430"/> <!-- colonne -->
+            <ellipse cx="200" cy="110" rx="30" ry="22"/> <!-- crâne -->
+            <path d="M200 180 L150 205 M200 180 L250 205 M200 200 L140 230 M200 200 L260 230 M200 220 L150 250 M200 220 L250 250"/> <!-- côtes/ceinture -->
+            <path d="M150 250 Q120 360 95 470 M250 250 Q280 360 305 470"/> <!-- fémurs -->
+            <path d="M130 200 Q90 210 66 200 M270 200 Q310 210 334 200"/> <!-- bras -->
+            <circle cx="200" cy="430" r="10"/> <!-- bassin -->
+          </g>
 
-        <!-- VÉSICULE BILIAIRE (petite poche verte sur le foie) -->
-        <g class="organe" data-org="vesicule">
-          <ellipse cx="216" cy="300" rx="8" ry="12" fill="url(#gGall)" stroke="#2f6f2f" stroke-width="1.6"/>
-          <ellipse cx="213" cy="296" rx="2.5" ry="4" fill="#cdeeb8" opacity=".7"/>
-        </g>
+          <g id="couchePattes" filter="url(#ombreFrog)">
+            <g fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M120 415 Q70 430 60 475 Q58 500 78 505 Q120 470 140 440 Z"/><path d="M75 478 Q55 515 70 545 Q92 548 108 520 Q92 498 95 480 Z"/>
+              <path d="M70 540 Q60 560 72 566 L78 545 Z M82 545 Q78 566 90 568 L92 548 Z M96 547 Q96 566 108 564 L104 545 Z" fill="#6f9a48"/>
+              <path d="M280 415 Q330 430 340 475 Q342 500 322 505 Q280 470 260 440 Z"/><path d="M325 478 Q345 515 330 545 Q308 548 292 520 Q308 498 305 480 Z"/>
+              <path d="M330 540 Q340 560 328 566 L322 545 Z M318 545 Q322 566 310 568 L308 548 Z M304 547 Q304 566 292 564 L296 545 Z" fill="#6f9a48"/>
+            </g>
+            <g fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M128 185 Q80 168 58 188 Q50 205 66 212 Q108 205 138 205 Z"/>
+              <path d="M55 188 Q40 192 38 205 M62 190 Q47 198 46 212 M70 192 Q57 204 58 216 M78 194 Q68 208 70 218" fill="none" stroke="#6f9a48" stroke-width="6" stroke-linecap="round"/>
+              <path d="M272 185 Q320 168 342 188 Q350 205 334 212 Q292 205 262 205 Z"/>
+              <path d="M345 188 Q360 192 362 205 M338 190 Q353 198 354 212 M330 192 Q343 204 342 216 M322 194 Q332 208 330 218" fill="none" stroke="#6f9a48" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </g>
 
-        <!-- ESTOMAC (en J) -->
-        <g class="organe" data-org="estomac">
-          <path d="M178 322 Q156 338 160 372 Q166 400 192 398 Q200 372 196 340 Q192 324 178 322 Z"
-                fill="url(#gStomach)" stroke="#b9844f" stroke-width="2"/>
-          <path d="M180 332 Q172 360 182 388" fill="none" stroke="#b9844f" stroke-width="1.3" opacity=".5"/>
-        </g>
+          <g id="couchePeau" filter="url(#ombreFrog)">
+            <path d="M200 72 C250 74 282 112 282 152 C304 178 324 214 322 300 C320 384 292 434 250 458 C222 474 178 474 150 458 C108 434 80 384 78 300 C76 214 96 178 118 152 C118 112 150 74 200 72 Z" fill="url(#peau)" stroke="#4a6e30" stroke-width="3"/>
+            <g clip-path="url(#corpsClip)" fill="#46682b" opacity="0.5">
+              <ellipse cx="150" cy="200" rx="13" ry="9" transform="rotate(20 150 200)"/><ellipse cx="255" cy="215" rx="11" ry="8" transform="rotate(-25 255 215)"/>
+              <ellipse cx="135" cy="300" rx="15" ry="10" transform="rotate(35 135 300)"/><ellipse cx="270" cy="320" rx="14" ry="9" transform="rotate(-20 270 320)"/>
+              <ellipse cx="160" cy="410" rx="12" ry="8" transform="rotate(15 160 410)"/><ellipse cx="248" cy="420" rx="11" ry="8" transform="rotate(-30 248 420)"/>
+            </g>
+            <ellipse cx="165" cy="170" rx="70" ry="90" fill="url(#sheen)" clip-path="url(#corpsClip)"/>
+            <ellipse cx="150" cy="118" rx="22" ry="19" fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5"/>
+            <ellipse cx="250" cy="118" rx="22" ry="19" fill="url(#peau)" stroke="#4a6e30" stroke-width="2.5"/>
+            <path d="M134 118 Q150 110 166 118" fill="none" stroke="#2f4a1d" stroke-width="2.5"/><path d="M234 118 Q250 110 266 118" fill="none" stroke="#2f4a1d" stroke-width="2.5"/>
+            <circle cx="190" cy="92" r="3.5" fill="#33501f"/><circle cx="210" cy="92" r="3.5" fill="#33501f"/>
+            <path d="M165 140 Q200 158 235 140" fill="none" stroke="#3c5a25" stroke-width="2.5" opacity=".7"/>
+          </g>
 
-        <!-- INTESTIN GRÊLE (anses repliées) -->
-        <g class="organe" data-org="intestin">
-          <path d="M196 352
-                   q34 2 30 32 q-3 26 -30 26 q-28 0 -26 -28
-                   q1 -18 24 -20
-                   q26 -2 24 24 q-2 20 -22 22"
-                fill="none" stroke="#d99f86" stroke-width="14" stroke-linecap="round"/>
-          <path d="M196 352 q34 2 30 32 q-3 26 -30 26 q-28 0 -26 -28 q1 -18 24 -20 q26 -2 24 24 q-2 20 -22 22"
-                fill="none" stroke="#b87c64" stroke-width="14" stroke-linecap="round" opacity=".25" transform="translate(2,2)"/>
-          <path d="M196 354 q30 3 26 30" fill="none" stroke="#efc3ad" stroke-width="4" stroke-linecap="round" opacity=".7"/>
-        </g>
-      </g>
+          <path id="ventreClair" d="M200 150 C242 152 262 196 264 300 C262 384 238 432 200 448 C162 432 138 384 136 300 C138 196 158 152 200 150 Z" fill="url(#ventre)" stroke="#cabf94" stroke-width="2"/>
+          <path id="plisVentre" d="M200 165 Q210 300 200 440 M170 200 Q175 300 172 410 M230 200 Q225 300 228 410" fill="none" stroke="#cabf94" stroke-width="1.4" opacity=".55"/>
 
-      <!-- ===== LIGNE D'INCISION (pointillés) ===== -->
-      <line id="ligneIncision" class="cache" x1="200" y1="175" x2="200" y2="450"
-            stroke="#c0392b" stroke-width="3" stroke-dasharray="9 7" opacity=".85"/>
-      <!-- tracé réel de la coupe qui se dessine -->
-      <line id="coupe" x1="200" y1="175" x2="200" y2="175"
-            stroke="#7a1d1d" stroke-width="4" opacity="0"/>
+          <g id="voletGauche" class="cache" style="transition:transform .6s;transform-origin:200px 300px;">
+            <path d="M200 152 C160 156 140 196 138 300 C140 384 162 430 200 446 L200 152 Z" fill="url(#voletInt)" stroke="#b88f6a" stroke-width="2"/>
+          </g>
+          <g id="voletDroit" class="cache" style="transition:transform .6s;transform-origin:200px 300px;">
+            <path d="M200 152 C240 156 260 196 262 300 C260 384 238 430 200 446 L200 152 Z" fill="url(#voletInt)" stroke="#b88f6a" stroke-width="2" transform="scale(-1,1) translate(-400,0)"/>
+          </g>
 
-      <!-- ===== ÉPINGLES (ajoutées dynamiquement) ===== -->
-      <g id="zoneEpingles"></g>
-    </svg>
-  </div>
+          <!-- ===== CAVITÉ + ORGANES ===== -->
+          <g id="interieur" class="cache">
+            <path d="M200 168 C236 170 254 210 256 300 C254 380 232 424 200 438 C168 424 146 380 144 300 C146 210 164 170 200 168 Z" fill="url(#cavite)"/>
 
-  <!-- ===== FICHE ORGANE ===== -->
-  <div id="fiche">
-    <button class="ferme" onclick="fermerFiche()">✕</button>
-    <div class="emoji" id="fEmoji">🫀</div>
-    <h2 id="fNom">Organe</h2>
-    <div class="latin" id="fLatin"></div>
-    <div class="role" id="fRole"></div>
-    <p id="fDesc"></p>
-    <div class="lefait" id="fFait"></div>
-    <button id="btnExtraire" onclick="extraireCourant()">🔬 Extraire et poser sur le plateau</button>
-  </div>
+            <!-- corps gras -->
+            <g opacity=".85">
+              <path d="M156 250 q-10 26 -3 64 q4 14 14 16" fill="none" stroke="#f0d65e" stroke-width="8" stroke-linecap="round"/>
+              <path d="M244 250 q10 26 3 64 q-4 14 -14 16" fill="none" stroke="#f0d65e" stroke-width="8" stroke-linecap="round"/>
+            </g>
 
-  <!-- ===== PLATEAU D'EXAMEN ===== -->
-  <div id="plateauExamen">
-    <div class="titre-pe">🔬 Plateau<br>d'examen</div>
-    <div id="cartesExamen"></div>
-    <div class="pe-count" id="peCount">0 / 6</div>
-  </div>
+            <!-- REINS (dorsaux, profonds — révélés par la sonde) -->
+            <g class="organe lock" data-org="reins" data-couche="2">
+              <ellipse cx="172" cy="350" rx="9" ry="26" fill="url(#gKidney)" stroke="#3f261d" stroke-width="1.5" transform="rotate(6 172 350)"/>
+              <ellipse cx="228" cy="350" rx="9" ry="26" fill="url(#gKidney)" stroke="#3f261d" stroke-width="1.5" transform="rotate(-6 228 350)"/>
+            </g>
+            <!-- VESSIE (bilobée, en bas) -->
+            <g class="organe lock" data-org="vessie" data-couche="2">
+              <path d="M200 418 q-16 -4 -16 -16 q0 -12 16 -12 q16 0 16 12 q0 12 -16 16 Z" fill="url(#gBladder)" stroke="#6f93ac" stroke-width="1.5"/>
+              <path d="M200 392 L200 414" stroke="#6f93ac" stroke-width="1" opacity=".6"/>
+            </g>
 
-  <!-- ===== LOUPE ===== -->
-  <div id="loupe" onclick="if(event.target.id==='loupe')fermerLoupe()">
-    <div class="loupe-box">
-      <button class="ferme2" onclick="fermerLoupe()">✕</button>
-      <div class="loupe-scene">
-        <span class="gros" id="loupeEmoji">🫀</span>
-        <div class="regle"></div>
+            <!-- POUMONS -->
+            <g class="organe" data-org="poumons" data-couche="1">
+              <path d="M176 235 q-26 -22 -22 8 q2 34 22 46 q14 -4 14 -28 q0 -20 -14 -26 Z" fill="url(#gLung)" stroke="#b06b78" stroke-width="2"/>
+              <path d="M224 235 q26 -22 22 8 q-2 34 -22 46 q-14 -4 -14 -28 q0 -20 14 -26 Z" fill="url(#gLung)" stroke="#b06b78" stroke-width="2"/>
+              <g fill="#c4727f" opacity=".5"><circle cx="166" cy="252" r="2.5"/><circle cx="172" cy="265" r="2.5"/><circle cx="160" cy="270" r="2.2"/><circle cx="234" cy="252" r="2.5"/><circle cx="228" cy="265" r="2.5"/><circle cx="240" cy="270" r="2.2"/></g>
+            </g>
+            <!-- COEUR -->
+            <g class="organe" data-org="coeur" data-couche="1">
+              <path d="M200 244 Q182 230 188 212 Q200 222 212 212 Q218 230 200 244 Z" fill="#8f2f2c"/>
+              <path d="M200 200 Q190 198 188 210 Q194 222 200 226 Q206 222 212 210 Q210 198 200 200 Z" fill="url(#gHeart)" stroke="#7d2522" stroke-width="2"/>
+              <ellipse cx="200" cy="207" rx="6" ry="5" fill="#f0a59c" opacity=".6"/>
+            </g>
+            <!-- FOIE -->
+            <g class="organe" data-org="foie" data-couche="1">
+              <path d="M200 252 C176 244 158 256 158 280 C158 312 176 330 200 332 C224 330 242 312 242 280 C242 256 224 244 200 252 Z" fill="url(#gLiver)" stroke="#4f2620" stroke-width="2"/>
+              <path d="M200 250 L200 332" stroke="#4f2620" stroke-width="1.6" opacity=".6"/>
+              <path d="M179 256 Q172 290 182 326 M221 256 Q228 290 218 326" fill="none" stroke="#4f2620" stroke-width="1.3" opacity=".45"/>
+              <ellipse cx="184" cy="268" rx="14" ry="9" fill="#a85549" opacity=".4"/>
+            </g>
+            <!-- VÉSICULE BILIAIRE -->
+            <g class="organe" data-org="vesicule" data-couche="1">
+              <ellipse cx="216" cy="300" rx="8" ry="12" fill="url(#gGall)" stroke="#2f6f2f" stroke-width="1.6"/>
+              <ellipse cx="213" cy="296" rx="2.5" ry="4" fill="#cdeeb8" opacity=".7"/>
+            </g>
+            <!-- RATE -->
+            <g class="organe" data-org="rate" data-couche="1">
+              <circle cx="168" cy="332" r="8" fill="url(#gSpleen)" stroke="#5a1c18" stroke-width="1.5"/>
+              <circle cx="165" cy="329" r="2.5" fill="#cf6f68" opacity=".5"/>
+            </g>
+            <!-- ESTOMAC -->
+            <g class="organe" data-org="estomac" data-couche="1">
+              <path d="M178 322 Q156 338 160 372 Q166 400 192 398 Q200 372 196 340 Q192 324 178 322 Z" fill="url(#gStomach)" stroke="#b9844f" stroke-width="2"/>
+              <path d="M180 332 Q172 360 182 388" fill="none" stroke="#b9844f" stroke-width="1.3" opacity=".5"/>
+            </g>
+            <!-- PANCRÉAS (entre estomac et intestin) -->
+            <g class="organe" data-org="pancreas" data-couche="1">
+              <path d="M196 336 q14 6 18 18 q-2 6 -8 4 q-10 -8 -14 -18 Z" fill="url(#gPancreas)" stroke="#b09250" stroke-width="1.4"/>
+            </g>
+            <!-- INTESTIN GRÊLE -->
+            <g class="organe" data-org="intestin" data-couche="1">
+              <path d="M196 352 q34 2 30 32 q-3 26 -30 26 q-28 0 -26 -28 q1 -18 24 -20 q26 -2 24 24 q-2 20 -22 22" fill="none" stroke="#d99f86" stroke-width="13" stroke-linecap="round"/>
+              <path d="M196 354 q30 3 26 30" fill="none" stroke="#efc3ad" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+            </g>
+            <!-- GROS INTESTIN (plus large, vers le cloaque) -->
+            <g class="organe" data-org="grosintestin" data-couche="1">
+              <path d="M212 398 q14 6 12 22 q-2 12 -12 16" fill="none" stroke="#c98f7a" stroke-width="17" stroke-linecap="round"/>
+              <path d="M212 400 q12 6 10 20" fill="none" stroke="#e0ab98" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+            </g>
+          </g>
+
+          <line id="ligneIncision" class="cache" x1="200" y1="175" x2="200" y2="450" stroke="#c0392b" stroke-width="3" stroke-dasharray="9 7" opacity=".85"/>
+          <line id="coupe" x1="200" y1="175" x2="200" y2="175" stroke="#7a1d1d" stroke-width="4" opacity="0"/>
+          <g id="zoneEpingles"></g>
+        </svg>
       </div>
-      <h2 id="loupeNom">Organe</h2>
-      <div class="latin" id="loupeLatin" style="font-style:italic;color:#8a96a8;"></div>
+    </div>
+
+    <!-- ===== FICHE ORGANE ===== -->
+    <div id="fiche">
+      <button class="ferme" onclick="fermerFiche()">✕</button>
+      <div class="schema">
+        <span class="gros" id="fEmoji">🫀</span>
+        <button class="rot" onclick="rotateSchema()">🔄 Tourner</button>
+      </div>
+      <div class="lab" style="margin-top:0" id="fRole"></div>
+      <h2 id="fNom">Organe</h2>
+      <div class="latin" id="fLatin"></div>
+      <div class="lab">Description anatomique</div>
+      <p id="fDesc"></p>
+      <div class="lab">Fonction biologique</div>
+      <p id="fFonc"></p>
+      <div class="lab">Comparaison avec l'humain</div>
+      <div class="compare" id="fCompare"></div>
       <div class="mesures">
-        <div class="mesure"><div class="ml">Taille</div><div class="mv" id="loupeTaille"></div></div>
-        <div class="mesure"><div class="ml">Poids</div><div class="mv" id="loupePoids"></div></div>
+        <div class="mesure"><div class="ml">Taille</div><div class="mv" id="fTaille"></div></div>
+        <div class="mesure"><div class="ml">Poids</div><div class="mv" id="fPoids"></div></div>
+        <div class="mesure"><div class="ml">Toucher</div><div class="mv" id="fToucher" style="font-size:12px;font-weight:600;"></div></div>
       </div>
-      <p id="loupeToucher" style="font-size:16px;"></p>
+      <button id="btnExtraire" onclick="extraireCourant()">🔬 Extraire et poser sur le plateau</button>
+    </div>
+
+    <!-- ===== PLATEAU D'EXAMEN ===== -->
+    <div id="plateauExamen">
+      <div class="titre-pe">🔬 Plateau<br>d'examen</div>
+      <div id="cartesExamen"></div>
+      <div class="pe-count" id="peCount">0 / 0</div>
+      <button class="pe-next" id="peNext" style="display:none" onclick="lancerQuiz()">Passer au quiz →</button>
     </div>
   </div>
 </div>
 
 <div id="curseur">🔪</div>
 
+<!-- ===== JOURNAL DE LABO ===== -->
+<div id="journal">
+  <button class="jx" onclick="fermerJournal()">✕</button>
+  <h2>📓 Journal de laboratoire</h2>
+  <div style="font-size:12px;color:#7d90ac;margin-top:2px">Toutes tes actions sont consignées automatiquement.</div>
+  <div class="jlog" id="jlog"></div>
+</div>
+
+<!-- ===== OVERLAY INTRO ===== -->
+<div class="overlay ouvert" id="ovIntro">
+  <div class="card">
+    <div class="card-head">
+      <h1>🐸 Dissection de la grenouille</h1>
+      <div class="sub">Travaux pratiques de Sciences de la Vie et de la Terre — Laboratoire virtuel</div>
+    </div>
+    <div class="card-body">
+      <p class="serif" style="font-size:16px;line-height:1.5;margin-bottom:10px;">
+        Tu vas disséquer une <b>grenouille verte</b> (<i>Pelophylax</i>) comme dans un vrai laboratoire de biologie.
+        Objectif : découvrir son <b>anatomie interne</b>, identifier chaque organe et comprendre son rôle.
+      </p>
+
+      <div class="intro-grid">
+        <div>
+          <h3>🎯 Objectifs</h3>
+          <ul class="obj-list">
+            <li>Observer la morphologie externe</li>
+            <li>Réaliser une incision propre</li>
+            <li>Identifier 11 organes internes</li>
+            <li>Comprendre leur fonction</li>
+          </ul>
+        </div>
+        <div>
+          <h3>⚠️ Consignes de sécurité</h3>
+          <ul class="obj-list sec">
+            <li>Porter des gants en permanence</li>
+            <li>Manipuler le scalpel loin des doigts</li>
+            <li>Ne jamais porter les mains au visage</li>
+            <li>Se laver les mains après le TP</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--vert-fonce);margin:14px 0 4px;">🧰 Tes instruments</h3>
+      <ul class="obj-list tools">
+        <li><b>Loupe 🔍</b> — observer les détails externes</li>
+        <li><b>Épingles 📌</b> — fixer l'animal sur le plateau</li>
+        <li><b>Scalpel 🔪</b> — inciser la peau et la paroi</li>
+        <li><b>Pince 🤏</b> — saisir et identifier les organes</li>
+        <li><b>Sonde 🩹</b> — soulever pour atteindre les organes profonds</li>
+      </ul>
+
+      <div class="mode-row">
+        <div class="mode-card sel" data-mode="guide" onclick="choisirMode('guide')">
+          <div class="mt">🧭 Mode guidé</div>
+          <div class="md">Les noms s'affichent, les indices t'aident. Idéal pour apprendre.</div>
+        </div>
+        <div class="mode-card" data-mode="examen" onclick="choisirMode('examen')">
+          <div class="mt">🎓 Mode examen</div>
+          <div class="md">Aucune aide, étiquettes cachées. Pour te tester en conditions réelles.</div>
+        </div>
+      </div>
+
+      <button class="btn-go" onclick="demarrer()">Commencer la dissection →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OVERLAY QUIZ ===== -->
+<div class="overlay" id="ovQuiz">
+  <div class="card">
+    <div class="card-head">
+      <h1 id="quizTitre">🧠 Quiz d'évaluation</h1>
+      <div class="sub" id="quizSub">Réponds aux questions pour valider tes connaissances.</div>
+    </div>
+    <div class="card-body" id="quizBody"></div>
+  </div>
+</div>
+
+<!-- ===== OVERLAY RAPPORT ===== -->
+<div class="overlay" id="ovRapport">
+  <div class="card">
+    <div class="card-head"><h1>📋 Rapport de dissection</h1><div class="sub" id="rapNom">Bilan du travail pratique</div></div>
+    <div class="card-body">
+      <div class="medaille"><div class="mm" id="rapMedaille">🏅</div><div class="mt" id="rapTitre">Bien joué !</div></div>
+      <div class="rap-stats">
+        <div class="rap-stat"><div class="rv sc" id="rapScore" style="color:var(--or)">0</div><div class="rl">Score</div></div>
+        <div class="rap-stat"><div class="rv" id="rapPrec" style="color:var(--vert)">0%</div><div class="rl">Précision</div></div>
+        <div class="rap-stat"><div class="rv" id="rapTemps" style="color:var(--bleu)">0:00</div><div class="rl">Temps</div></div>
+      </div>
+      <div class="rap-check">
+        <h3>Organes identifiés</h3>
+        <div id="rapOrganes"></div>
+      </div>
+      <div class="rap-check">
+        <h3>Pour aller plus loin</h3>
+        <p class="serif" style="font-size:15px;line-height:1.5;color:#445" id="rapConseil"></p>
+      </div>
+      <button class="btn-go" onclick="resetTout()">↺ Refaire la dissection</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOUPE ===== -->
+<div class="overlay" id="loupe" onclick="if(event.target.id==='loupe')fermerLoupe()">
+  <div class="card" style="max-width:520px">
+    <button class="ferme2" onclick="fermerLoupe()">✕</button>
+    <div class="card-body">
+      <div class="loupe-scene"><span class="gros" id="loupeEmoji">🫀</span><div class="regle"></div></div>
+      <h2 style="font-family:'Crimson Pro',serif;color:var(--vert-fonce);font-size:26px;" id="loupeNom">Organe</h2>
+      <div class="latin" style="font-style:italic;color:#8a96a8;font-size:14px;" id="loupeLatin"></div>
+      <div class="mesures" style="display:flex;gap:10px;margin:12px 0;">
+        <div class="mesure" style="flex:1;background:#eef6f0;border-radius:8px;padding:9px 12px;"><div class="ml" style="font-size:11px;color:var(--vert);text-transform:uppercase">Taille</div><div class="mv" style="font-size:18px;font-weight:700;color:var(--vert-fonce)" id="loupeTaille"></div></div>
+        <div class="mesure" style="flex:1;background:#eef6f0;border-radius:8px;padding:9px 12px;"><div class="ml" style="font-size:11px;color:var(--vert);text-transform:uppercase">Poids</div><div class="mv" style="font-size:18px;font-weight:700;color:var(--vert-fonce)" id="loupePoids"></div></div>
+      </div>
+      <p id="loupeToucher" style="font-size:15px;line-height:1.5;"></p>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ================= DONNÉES PÉDAGOGIQUES ================= */
+/* ============================================================
+   DONNÉES PÉDAGOGIQUES
+============================================================ */
 const ORGANES = {
-  coeur:   {emoji:"🫀", nom:"Le cœur", latin:"Cor", role:"Système circulatoire",
-            desc:"Le cœur de la grenouille n'a que <b>3 cavités</b> (2 oreillettes + 1 ventricule), contre 4 chez l'humain. Il pompe le sang dans tout le corps.",
-            fait:"<b>Le savais-tu ?</b> Comme le sang oxygéné et non-oxygéné se mélangent un peu dans le ventricule unique, la grenouille est moins « efficace » que nous… mais ça lui suffit !",
-            taille:"≈ 8 mm", poids:"≈ 0,05 g", toucher:"Ferme, encore palpitant si frais."},
-  poumons: {emoji:"🫁", nom:"Les poumons", latin:"Pulmones", role:"Système respiratoire",
-            desc:"Deux petits sacs élastiques. La grenouille respire par les poumons <b>ET</b> par sa peau humide (respiration cutanée).",
-            fait:"<b>Le savais-tu ?</b> Sous l'eau, la grenouille respire presque uniquement par la peau. C'est pour ça qu'elle doit rester humide !",
-            taille:"≈ 12 mm (x2)", poids:"très léger", toucher:"Spongieux, se gonfle si on souffle dedans."},
-  foie:    {emoji:"🟤", nom:"Le foie", latin:"Hepar", role:"Digestion / filtration",
-            desc:"C'est le <b>plus gros organe</b>. Brun-rouge, à 3 lobes. Il stocke l'énergie, filtre le sang et produit la bile.",
-            fait:"<b>Le savais-tu ?</b> Le foie est si gros qu'il cache souvent les autres organes : il faut le soulever délicatement avec la pince pour voir dessous.",
-            taille:"≈ 25 mm", poids:"≈ 0,4 g (le + lourd)", toucher:"Lisse, mou et glissant."},
-  estomac: {emoji:"🥟", nom:"L'estomac", latin:"Ventriculus", role:"Digestion",
-            desc:"Poche en forme de <b>J</b>. Il reçoit les insectes avalés entiers et commence à les digérer avec ses sucs.",
-            fait:"<b>Le savais-tu ?</b> En l'ouvrant en classe, on retrouve parfois des morceaux d'insectes non digérés : le dernier repas de la grenouille !",
-            taille:"≈ 15 mm", poids:"≈ 0,1 g", toucher:"Élastique, parfois rempli."},
-  intestin:{emoji:"🌀", nom:"L'intestin", latin:"Intestinum", role:"Absorption",
-            desc:"Long tube replié sur lui-même. C'est là que les <b>nutriments passent dans le sang</b>. Il se termine par le cloaque.",
-            fait:"<b>Le savais-tu ?</b> L'intestin est plus court que chez les herbivores : les grenouilles sont carnivores, et la viande se digère plus vite que les plantes.",
-            taille:"≈ 80 mm déroulé", poids:"≈ 0,15 g", toucher:"Fin, mou, s'enroule tout seul."},
-  vesicule:{emoji:"🟢", nom:"La vésicule biliaire", latin:"Vesica fellea", role:"Digestion des graisses",
-            desc:"Petite poche <b>verte</b> collée au foie. Elle stocke la bile, qui aide à digérer les graisses.",
-            fait:"<b>Le savais-tu ?</b> Sa couleur verte vive vient de la bile : c'est l'un des plus petits organes, facile à percer par accident !",
-            taille:"≈ 4 mm", poids:"infime", toucher:"Minuscule poche tendue de liquide vert."},
+  coeur:{emoji:"🫀",nom:"Le cœur",latin:"Cor",role:"Système circulatoire",
+    desc:"Petit organe triangulaire rouge vif, situé en haut de la cavité. Il possède <b>3 cavités</b> : 2 oreillettes et 1 seul ventricule.",
+    fonc:"Pompe le sang dans tout le corps. Il propulse à la fois le sang riche et pauvre en oxygène.",
+    compare:"<b>Chez l'humain :</b> 4 cavités (2 oreillettes + 2 ventricules), ce qui sépare totalement le sang oxygéné. La grenouille, elle, mélange un peu les deux.",
+    taille:"≈ 8 mm",poids:"≈ 0,05 g",toucher:"Ferme, palpitant si frais."},
+  poumons:{emoji:"🫁",nom:"Les poumons",latin:"Pulmones",role:"Système respiratoire",
+    desc:"Deux sacs roses, fins et élastiques, de part et d'autre du cœur. Peu cloisonnés à l'intérieur.",
+    fonc:"Captent l'oxygène de l'air. La grenouille respire <b>aussi par la peau</b> (respiration cutanée), surtout sous l'eau.",
+    compare:"<b>Chez l'humain :</b> poumons énormes et très ramifiés (alvéoles). On ne respire jamais par la peau.",
+    taille:"≈ 12 mm (×2)",poids:"très léger",toucher:"Spongieux, se gonfle si on souffle."},
+  foie:{emoji:"🟤",nom:"Le foie",latin:"Hepar",role:"Digestion / filtration",
+    desc:"Le <b>plus gros organe</b> de la grenouille. Brun-rouge, formé de 3 lobes. Il recouvre une partie des autres organes.",
+    fonc:"Stocke l'énergie (glycogène), filtre le sang et fabrique la bile qui digère les graisses.",
+    compare:"<b>Chez l'humain :</b> même rôle, mais 2 lobes principaux. C'est aussi notre plus gros organe interne.",
+    taille:"≈ 25 mm",poids:"≈ 0,4 g (le + lourd)",toucher:"Lisse, mou, glissant."},
+  vesicule:{emoji:"🟢",nom:"La vésicule biliaire",latin:"Vesica fellea",role:"Réserve de bile",
+    desc:"Petite poche <b>vert vif</b> nichée contre le foie. Très petite et fragile.",
+    fonc:"Stocke la bile produite par le foie, puis la libère dans l'intestin pour digérer les graisses.",
+    compare:"<b>Chez l'humain :</b> même fonction, en forme de poire sous le foie. On peut vivre sans (ablation possible).",
+    taille:"≈ 4 mm",poids:"infime",toucher:"Minuscule poche tendue de liquide vert."},
+  estomac:{emoji:"🥟",nom:"L'estomac",latin:"Ventriculus",role:"Digestion",
+    desc:"Poche allongée en forme de <b>J</b>, blanchâtre. Reliée à l'œsophage en haut et à l'intestin en bas.",
+    fonc:"Reçoit les proies avalées entières et commence la digestion grâce à des sucs acides.",
+    compare:"<b>Chez l'humain :</b> estomac plus arrondi, même rôle. On ne gobe pas nos aliments entiers !",
+    taille:"≈ 15 mm",poids:"≈ 0,1 g",toucher:"Élastique, parfois rempli d'insectes."},
+  pancreas:{emoji:"🧬",nom:"Le pancréas",latin:"Pancreas",role:"Digestion / hormones",
+    desc:"Petit organe pâle, diffus, logé entre l'estomac et le début de l'intestin (le duodénum).",
+    fonc:"Fabrique des sucs digestifs et l'insuline, l'hormone qui règle le taux de sucre dans le sang.",
+    compare:"<b>Chez l'humain :</b> rôle identique. Un mauvais fonctionnement provoque le diabète.",
+    taille:"≈ 6 mm",poids:"infime",toucher:"Mou, granuleux, difficile à isoler."},
+  rate:{emoji:"🔴",nom:"La rate",latin:"Lien",role:"Système immunitaire / sang",
+    desc:"Petite bille <b>rouge sombre</b>, ronde, posée près de l'estomac.",
+    fonc:"Filtre le sang, recycle les vieux globules rouges et participe aux défenses immunitaires.",
+    compare:"<b>Chez l'humain :</b> même rôle, organe plus gros logé à gauche sous les côtes.",
+    taille:"≈ 3 mm",poids:"infime",toucher:"Petite sphère ferme et lisse."},
+  intestin:{emoji:"🌀",nom:"L'intestin grêle",latin:"Intestinum tenue",role:"Absorption",
+    desc:"Long tube fin replié en anses au centre de la cavité. Fait suite à l'estomac.",
+    fonc:"C'est là que les <b>nutriments passent dans le sang</b>. La digestion s'y achève.",
+    compare:"<b>Chez l'humain :</b> intestin grêle très long (≈ 6 m !) et replié. Même fonction d'absorption.",
+    taille:"≈ 80 mm déroulé",poids:"≈ 0,15 g",toucher:"Fin, mou, s'enroule seul."},
+  grosintestin:{emoji:"🟧",nom:"Le gros intestin",latin:"Intestinum crassum",role:"Fin de digestion",
+    desc:"Tube <b>plus large</b> que l'intestin grêle, dans la partie basse. Se termine au cloaque.",
+    fonc:"Récupère l'eau et compacte les déchets avant leur évacuation par le cloaque.",
+    compare:"<b>Chez l'humain :</b> côlon, même rôle. Se termine par l'anus (et non un cloaque unique).",
+    taille:"≈ 20 mm",poids:"≈ 0,1 g",toucher:"Plus épais et ferme que le grêle."},
+  reins:{emoji:"🫘",nom:"Les reins",latin:"Renes",role:"Filtration / urine",
+    desc:"Deux organes allongés brun-rouge plaqués <b>contre le dos</b> (profonds). On les voit après avoir écarté les intestins.",
+    fonc:"Filtrent le sang et fabriquent l'urine, stockée ensuite dans la vessie.",
+    compare:"<b>Chez l'humain :</b> 2 reins en forme de haricot, même rôle de filtration.",
+    taille:"≈ 14 mm (×2)",poids:"≈ 0,08 g",toucher:"Fermes, légèrement bosselés."},
+  vessie:{emoji:"💧",nom:"La vessie",latin:"Vesica urinaria",role:"Stockage de l'urine",
+    desc:"Poche transparente <b>bilobée</b> en bas de la cavité, près du cloaque. Souvent dégonflée.",
+    fonc:"Stocke l'urine produite par les reins avant son évacuation.",
+    compare:"<b>Chez l'humain :</b> vessie unique et arrondie. Même fonction de réservoir.",
+    taille:"≈ 10 mm",poids:"infime",toucher:"Fine, translucide, se déchire facilement."},
 };
-const TOTAL = Object.keys(ORGANES).length;
+const ORDRE_ORG = ["coeur","poumons","foie","vesicule","estomac","pancreas","rate","intestin","grosintestin","reins","vessie"];
+const TOTAL = ORDRE_ORG.length;
 
-/* ================= ÉTAT ================= */
-let outil = null;
-let etape = 1;            // 1=épingler, 2=scalpel, 3=ouvrir, 4=observer
-let epingles = 0;
-let coupeProgress = 0;    // 0→1
-let identifies = new Set();
-let extraits = new Set();
-let organeCourant = null;
-let coupeEnCours = false;
+/* observation externe */
+const EXTERNES = {
+  yeux:{nom:"Les yeux",info:"Gros, bombés et placés sur le dessus de la tête : la grenouille voit au-dessus de l'eau tout en restant immergée. Ils sont protégés par une 3e paupière transparente."},
+  narines:{nom:"Les narines",info:"Deux petits orifices au bout du museau. Elles servent à respirer hors de l'eau ; la grenouille peut les fermer en plongée."},
+  tympan:{nom:"Le tympan",info:"Disque rond juste derrière chaque œil. C'est l'oreille externe : il capte les sons. Plus grand chez le mâle que chez la femelle."},
+  anterieur:{nom:"Les membres antérieurs",info:"Pattes avant courtes à 4 doigts. Elles amortissent les sauts et, chez le mâle, servent à agripper la femelle."},
+  posterieur:{nom:"Les membres postérieurs",info:"Pattes arrière longues et musclées, à 5 orteils palmés. Ce sont les moteurs du saut et de la nage."},
+  cloaque:{nom:"Le cloaque",info:"Orifice unique à l'arrière du corps. Il évacue à la fois l'urine, les excréments et les cellules reproductrices."},
+};
+const ORDRE_EXT = ["yeux","narines","tympan","anterieur","posterieur","cloaque"];
 
-const plateau = document.getElementById("plateau");
-const curseur = document.getElementById("curseur");
-const msgEl = document.getElementById("msg");
+/* QUIZ */
+const QUIZ = [
+  {type:"qcm",q:"Combien de cavités possède le cœur de la grenouille ?",
+   opts:["2 cavités","3 cavités","4 cavités","1 seule cavité"],bon:1,
+   exp:"3 cavités (2 oreillettes + 1 ventricule). L'humain en a 4, ce qui sépare mieux le sang oxygéné."},
+  {type:"qcm",q:"Quel est le plus gros organe de la grenouille ?",
+   opts:["L'estomac","Les poumons","Le foie","Le cœur"],bon:2,
+   exp:"Le foie, brun-rouge à 3 lobes, recouvre une partie des autres organes."},
+  {type:"qcm",q:"En plus de ses poumons, par quel organe la grenouille respire-t-elle ?",
+   opts:["Les branchies","La peau","Le cloaque","Les yeux"],bon:1,
+   exp:"La respiration cutanée : la peau humide capte l'oxygène, surtout sous l'eau. D'où l'importance de rester mouillée."},
+  {type:"qcm",q:"À quoi sert la petite poche verte collée au foie ?",
+   opts:["Stocker l'urine","Stocker la bile","Filtrer le sang","Digérer l'air"],bon:1,
+   exp:"C'est la vésicule biliaire : elle stocke la bile qui sert à digérer les graisses."},
+  {type:"qcm",q:"Par quel orifice unique la grenouille évacue-t-elle urine, excréments et reproduction ?",
+   opts:["L'anus","Le cloaque","La vessie","Le tympan"],bon:1,
+   exp:"Le cloaque est un orifice unique pour les 3 fonctions. L'humain a des sorties séparées."},
+  {type:"dd",q:"Glisse chaque étiquette sur la bonne fonction :",
+   pairs:[
+     {label:"Reins",desc:"Filtrent le sang et fabriquent l'urine"},
+     {label:"Poumons",desc:"Captent l'oxygène de l'air"},
+     {label:"Intestin grêle",desc:"Absorbe les nutriments dans le sang"},
+     {label:"Rate",desc:"Recycle les vieux globules rouges"},
+   ],
+   exp:"Chaque organe a une fonction précise : c'est la base de la physiologie."},
+];
 
-/* ================= MESSAGES ================= */
+/* ============================================================
+   ÉTAT
+============================================================ */
+let mode="guide";
+let phase=1;                 // 1=obs,2=prep,3=incision,4=exploration,5=quiz
+let outil=null;
+let epingles=0, coupeProgress=0, coupeEnCours=false;
+let externesVus=new Set(), identifies=new Set(), extraits=new Set();
+let couche2Unlocked=false;
+let organeCourant=null, rotState=0;
+let score=0, actionsOk=0, actionsTotal=0;
+let startTime=null, timerInt=null;
+let quizIdx=0, quizScore=0;
+const PHASE_NOMS={1:"Observation externe",2:"Préparation",3:"Incision",4:"Exploration",5:"Quiz"};
+
+const scene=document.getElementById("scene");
+const curseur=document.getElementById("curseur");
+const msgEl=document.getElementById("msg");
+const frogWrap=document.getElementById("frogWrap");
+const frogDorsal=document.getElementById("frogDorsal");
+const frogVentral=document.getElementById("frogVentral");
+
+/* ============================================================
+   UTILITAIRES
+============================================================ */
 let msgTimer;
-function dire(t, ms=2600){
-  msgEl.textContent = t; msgEl.style.opacity = 1;
-  clearTimeout(msgTimer);
-  if(ms) msgTimer = setTimeout(()=>msgEl.style.opacity=.0, ms);
+function dire(t,ms=2800){msgEl.innerHTML=t;msgEl.style.opacity=1;clearTimeout(msgTimer);if(ms)msgTimer=setTimeout(()=>msgEl.style.opacity=0,ms);}
+function setEtape(txt){document.getElementById("etTxt").innerHTML=txt;}
+function setPhase(n){
+  phase=n;document.getElementById("phaseNum").textContent=n;
+  document.getElementById("phaseNom").textContent=PHASE_NOMS[n];
+  document.getElementById("etNum").textContent=n;
 }
-function setEtape(n, txt){
-  etape = n;
-  document.getElementById("etNum").textContent = n;
-  document.getElementById("etTxt").textContent = txt;
+let alerteTimer;
+function alerte(txt){
+  const a=document.getElementById("alerte");
+  document.getElementById("alerteTxt").innerHTML=txt;a.classList.add("on");
+  clearTimeout(alerteTimer);alerteTimer=setTimeout(()=>a.classList.remove("on"),4200);
+}
+function badge(x,y,txt,col="#7fe0a8"){
+  const b=document.createElement("div");b.className="badge-fait";b.textContent=txt;b.style.color=col;
+  b.style.left=x+"px";b.style.top=y+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1000);
+}
+/* journal */
+function journal(txt){
+  if(!startTime)return;
+  const t=Math.floor((Date.now()-startTime)/1000);
+  const mm=String(Math.floor(t/60)).padStart(2,"0"),ss=String(t%60).padStart(2,"0");
+  const l=document.createElement("div");l.className="jline";
+  l.innerHTML=`<span class="jt">${mm}:${ss}</span><span class="ji">${txt}</span>`;
+  document.getElementById("jlog").prepend(l);
+}
+function ouvrirJournal(){document.getElementById("journal").classList.add("ouvert");}
+function fermerJournal(){document.getElementById("journal").classList.remove("ouvert");}
+
+/* score / précision */
+function addScore(pts,ok=true){
+  score=Math.max(0,score+pts);
+  actionsTotal++; if(ok)actionsOk++;
+  document.getElementById("hudScore").textContent=score;
+  const prec=actionsTotal?Math.round(actionsOk/actionsTotal*100):0;
+  document.getElementById("hudPrec").textContent=prec+"%";
+}
+function tick(){
+  if(!startTime)return;
+  const t=Math.floor((Date.now()-startTime)/1000);
+  document.getElementById("hudTime").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
 }
 
-/* ================= SÉLECTION OUTIL ================= */
-const ICONES = {epingle:"📌", scalpel:"🔪", pince:"🤏"};
+/* ============================================================
+   INTRO / DÉMARRAGE
+============================================================ */
+function choisirMode(m){
+  mode=m;
+  document.querySelectorAll(".mode-card").forEach(c=>c.classList.toggle("sel",c.dataset.mode===m));
+}
+function demarrer(){
+  document.getElementById("ovIntro").classList.remove("ouvert");
+  document.getElementById("hudMode").textContent= mode==="guide"?"Mode guidé":"Mode examen";
+  startTime=Date.now();timerInt=setInterval(tick,500);
+  journal("Début du TP — mode "+(mode==="guide"?"guidé":"examen"));
+  // phase 1 : observation
+  setPhase(1);
+  frogDorsal.style.display="block";
+  if(mode==="guide")frogDorsal.classList.add("guide");
+  document.getElementById("barreTxt").textContent="0 / "+ORDRE_EXT.length+" éléments externes";
+  setEtape("Prends la <b>loupe 🔍</b> puis clique sur chaque élément externe entouré : yeux, narines, tympan, membres, cloaque.");
+  dire("Phase 1 — Observation externe. Prends la loupe et clique les éléments entourés.",4000);
+  activerOutilAuto("loupe-obs");
+}
+function activerOutilAuto(o){
+  // surligne l'outil recommandé sans forcer
+  document.querySelectorAll(".outil").forEach(x=>x.classList.toggle("pulse",x.dataset.outil===o));
+}
+
+/* ============================================================
+   OUTILS
+============================================================ */
+const ICONES={"loupe-obs":"🔍",epingle:"📌",scalpel:"🔪",pince:"🤏",sonde:"🩹"};
 document.querySelectorAll(".outil").forEach(el=>{
-  el.addEventListener("click", ()=>{
+  el.addEventListener("click",()=>{
     document.querySelectorAll(".outil").forEach(o=>o.classList.remove("actif"));
     el.classList.add("actif");
-    outil = el.dataset.outil;
-    curseur.textContent = ICONES[outil];
-    curseur.style.display = "block";
-    plateau.classList.add("outil-actif");
-    if(outil==="epingle") dire("📌 Clique sur les 4 pattes de la grenouille.");
-    else if(outil==="scalpel") dire("🔪 Maintiens le clic et glisse le long de la ligne rouge.");
-    else if(outil==="pince") dire("🤏 Clique sur un organe pour l'identifier.");
+    outil=el.dataset.outil;
+    curseur.textContent=ICONES[outil];curseur.style.display="block";
+    scene.classList.add("outil-actif");
+    const hints={"loupe-obs":"🔍 Clique sur les éléments externes entourés.",epingle:"📌 Clique sur les 4 pattes pour fixer la grenouille.",scalpel:"🔪 Maintiens le clic et glisse le long de la ligne rouge.",pince:"🤏 Clique un organe pour l'identifier.",sonde:"🩹 Clique pour écarter les intestins et voir les organes profonds."};
+    dire(hints[outil]||"");
+  });
+});
+scene.addEventListener("mousemove",e=>{curseur.style.left=e.clientX+"px";curseur.style.top=e.clientY+"px";});
+scene.addEventListener("mouseleave",()=>{if(outil)curseur.style.display="none";});
+scene.addEventListener("mouseenter",()=>{if(outil)curseur.style.display="block";});
+
+/* vues */
+document.querySelectorAll(".vue-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const v=b.dataset.vue;
+    if(v==="zoom"){frogWrap.classList.toggle("zoom");b.classList.toggle("on",frogWrap.classList.contains("zoom"));}
+    else{
+      const cls=v; const on=!frogVentral.classList.contains(cls);
+      // radio et transp s'excluent
+      if(v==="radio"){frogVentral.classList.remove("transp");document.querySelector('[data-vue="transp"]').classList.remove("on");}
+      if(v==="transp"){frogVentral.classList.remove("radio");document.querySelector('[data-vue="radio"]').classList.remove("on");}
+      frogVentral.classList.toggle(cls,on);b.classList.toggle("on",on);
+      if(on&&v==="radio")journal("Vue radiographique activée");
+      if(on&&v==="transp")journal("Vue transparente activée");
+    }
   });
 });
 
-/* ================= CURSEUR QUI SUIT ================= */
-plateau.addEventListener("mousemove", e=>{
-  curseur.style.left = e.clientX+"px";
-  curseur.style.top  = e.clientY+"px";
-});
-plateau.addEventListener("mouseleave", ()=>{ if(outil) curseur.style.display="none"; });
-plateau.addEventListener("mouseenter", ()=>{ if(outil) curseur.style.display="block"; });
-
-/* ================= ÉTAPE 1 : ÉPINGLER ================= */
-const positionsPin = [
-  {x:90,  y:185}, {x:310, y:185}, {x:95, y:520}, {x:305, y:520}
-];
-const ventreClair = document.getElementById("ventreClair");
-ventreClair.addEventListener("click", tentativeEpingle);
-document.getElementById("frog").addEventListener("click", function(e){
-  // épingler en cliquant sur les pattes (coins)
-  if(outil==="epingle" && etape===1) tentativeEpingle(e);
-});
-
-function tentativeEpingle(){
-  if(outil!=="epingle" || etape!==1) {
-    if(outil!=="epingle" && etape===1) dire("Prends d'abord les 📌 épingles dans les instruments.");
-    return;
-  }
-  if(epingles>=4) return;
-  const p = positionsPin[epingles];
-  const ns="http://www.w3.org/2000/svg";
-  const pin=document.createElementNS(ns,"g");
-  pin.innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${p.x+14}" y2="${p.y-22}" stroke="#888" stroke-width="3"/>
-                 <circle cx="${p.x+14}" cy="${p.y-22}" r="7" fill="#e8413c" stroke="#fff" stroke-width="1.5"/>`;
-  document.getElementById("zoneEpingles").appendChild(pin);
-  epingles++;
-  badge(p.x, "📌");
-  if(epingles<4){
-    dire(`Épingle ${epingles}/4 plantée !`, 1500);
-  } else {
-    dire("✅ Grenouille fixée ! Prends le scalpel.", 3000);
-    setEtape(2, "Prends le scalpel et incise : maintiens le clic et glisse le long de la ligne rouge pointillée.");
-    document.getElementById("ligneIncision").classList.remove("cache");
-  }
-}
-
-/* ================= ÉTAPE 2 : INCISER (scalpel) ================= */
-const coupe = document.getElementById("coupe");
-const yHaut=175, yBas=450;
-plateau.addEventListener("mousedown", ()=>{ if(outil==="scalpel"&&etape===2) coupeEnCours=true; });
-window.addEventListener("mouseup", ()=>{ coupeEnCours=false; });
-
-document.getElementById("frog").addEventListener("mousemove", function(e){
-  if(!coupeEnCours || outil!=="scalpel" || etape!==2) return;
-  // convertit la position souris en coord SVG
-  const pt = coordSVG(e);
-  // doit rester proche de la ligne (x≈200) et descendre
-  if(Math.abs(pt.x-200) < 45 && pt.y>yHaut && pt.y<yBas){
-    const prog = (pt.y - yHaut)/(yBas - yHaut);
-    if(prog > coupeProgress){
-      coupeProgress = prog;
-      coupe.setAttribute("y2", yHaut + (yBas-yHaut)*coupeProgress);
-      coupe.style.opacity = 1;
-      if(coupeProgress>=0.97 && etape===2) inciseFinie();
+/* ============================================================
+   PHASE 1 : OBSERVATION EXTERNE
+============================================================ */
+document.querySelectorAll("#dorsalHots .hot").forEach(h=>{
+  h.addEventListener("click",()=>{
+    if(phase!==1)return;
+    if(outil!=="loupe-obs"){
+      alerte("Pour <b>observer l'extérieur</b>, il faut prendre la <b>loupe 🔍</b>, pas un instrument de coupe. On observe toujours <i>avant</i> de disséquer.");
+      addScore(-5,false);return;
     }
+    const key=h.dataset.ext;
+    if(externesVus.has(key))return;
+    externesVus.add(key);h.classList.add("done");
+    addScore(50,true);
+    const r=h.getBoundingClientRect();
+    badge(r.left+r.width/2,r.top,"+50 ✓");
+    journal("Observé : "+EXTERNES[key].nom.toLowerCase());
+    dire("<b>"+EXTERNES[key].nom+"</b> — "+EXTERNES[key].info,5500);
+    majBarreExt();
+    if(externesVus.size===ORDRE_EXT.length)finObservation();
+  });
+});
+function majBarreExt(){
+  const n=externesVus.size,tot=ORDRE_EXT.length;
+  document.getElementById("barreFill").style.width=(n/tot*100)+"%";
+  document.getElementById("barreTxt").textContent=n+" / "+tot+" éléments externes";
+}
+function finObservation(){
+  dire("✅ Observation externe terminée ! Passons à la dissection.",3500);
+  journal("Phase 1 terminée — observation externe complète");
+  setTimeout(()=>{
+    frogDorsal.style.display="none";frogVentral.style.display="block";
+    setPhase(2);
+    document.getElementById("barreFill").style.width="0%";
+    document.getElementById("barreTxt").textContent="0 / 4 épingles";
+    setEtape("Place la grenouille sur le dos. Prends les <b>épingles 📌</b> et clique sur les <b>4 pattes</b> pour la fixer.");
+    dire("Phase 2 — Préparation. Épingle les 4 pattes pour fixer l'animal.",4000);
+  },1400);
+}
+
+/* ============================================================
+   PHASE 2 : ÉPINGLER
+============================================================ */
+const positionsPin=[{x:90,y:185},{x:310,y:185},{x:95,y:520},{x:305,y:520}];
+const ventreClair=document.getElementById("ventreClair");
+frogVentral.addEventListener("click",function(e){
+  if(outil==="epingle"&&phase===2)tentativeEpingle();
+});
+function tentativeEpingle(){
+  if(phase!==2)return;
+  if(outil!=="epingle"){alerte("Pour fixer l'animal, prends les <b>épingles 📌</b>. On ne commence jamais à couper sur une grenouille qui bouge.");addScore(-5,false);return;}
+  if(epingles>=4)return;
+  const p=positionsPin[epingles];const ns="http://www.w3.org/2000/svg";
+  const pin=document.createElementNS(ns,"g");
+  pin.innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${p.x+14}" y2="${p.y-22}" stroke="#888" stroke-width="3"/><circle cx="${p.x+14}" cy="${p.y-22}" r="7" fill="#e8413c" stroke="#fff" stroke-width="1.5"/>`;
+  document.getElementById("zoneEpingles").appendChild(pin);
+  epingles++;addScore(25,true);
+  document.getElementById("barreFill").style.width=(epingles/4*100)+"%";
+  document.getElementById("barreTxt").textContent=epingles+" / 4 épingles";
+  if(epingles<4)dire("Épingle "+epingles+"/4 plantée.",1400);
+  else{
+    journal("Grenouille fixée (4 épingles)");
+    dire("✅ Grenouille fixée. Prends le scalpel pour inciser.",3200);
+    setPhase(3);
+    setEtape("Prends le <b>scalpel 🔪</b>. Maintiens le clic et glisse le long de la <b>ligne rouge</b> pour une incision ventrale précise.");
+    document.getElementById("ligneIncision").classList.remove("cache");
+    document.getElementById("barreFill").style.width="0%";
+    document.getElementById("barreTxt").textContent="Incision : 0%";
+  }
+}
+
+/* ============================================================
+   PHASE 3 : INCISION
+============================================================ */
+const coupe=document.getElementById("coupe");
+const yHaut=175,yBas=450;
+scene.addEventListener("mousedown",()=>{if(outil==="scalpel"&&phase===3)coupeEnCours=true;});
+window.addEventListener("mouseup",()=>{coupeEnCours=false;});
+frogVentral.addEventListener("mousemove",function(e){
+  if(!coupeEnCours||outil!=="scalpel"||phase!==3)return;
+  const pt=coordSVG(e);
+  if(Math.abs(pt.x-200)<45&&pt.y>yHaut&&pt.y<yBas){
+    const prog=(pt.y-yHaut)/(yBas-yHaut);
+    if(prog>coupeProgress){
+      coupeProgress=prog;
+      coupe.setAttribute("y2",yHaut+(yBas-yHaut)*coupeProgress);
+      coupe.style.opacity=1;
+      document.getElementById("barreFill").style.width=Math.round(coupeProgress*100)+"%";
+      document.getElementById("barreTxt").textContent="Incision : "+Math.round(coupeProgress*100)+"%";
+      if(coupeProgress>=0.97&&phase===3)inciseFinie();
+    }
+  } else if(coupeEnCours&&Math.abs(pt.x-200)>70){
+    // dérapage
+    if(Math.random()<0.04){alerte("Attention, tu t'écartes de la ligne ! Une incision doit suivre la ligne médiane pour ne pas abîmer les organes. Reste bien au centre.");}
   }
 });
-function coordSVG(e){
-  const svg=document.getElementById("frog");
-  const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
-}
+function coordSVG(e){const svg=frogVentral;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
 function inciseFinie(){
-  dire("✅ Incision faite ! La peau s'ouvre…", 2600);
-  setEtape(3, "Écarte la peau : la cavité s'ouvre. Prends la pince et clique sur chaque organe pour l'identifier.");
+  addScore(150,true);
+  journal("Incision ventrale réalisée");
+  dire("✅ Incision faite ! La paroi s'ouvre…",2800);
   document.getElementById("ligneIncision").classList.add("cache");
-  // ouvre les volets + révèle l'intérieur
   document.getElementById("voletGauche").classList.remove("cache");
   document.getElementById("voletDroit").classList.remove("cache");
   document.getElementById("interieur").classList.remove("cache");
   setTimeout(()=>{
     document.getElementById("voletGauche").style.transform="rotate(-22deg) translateX(-26px)";
     document.getElementById("voletDroit").style.transform="rotate(22deg) translateX(26px)";
-    ventreClair.classList.add("cache");
+    ventreClair.classList.add("cache");document.getElementById("plisVentre").classList.add("cache");
   },60);
-  setTimeout(()=>setEtape(4,"Avec la pince, clique chaque organe pour lire sa fiche, puis « 🔬 Extraire » pour le poser sur le plateau et l'observer à la loupe."),900);
+  setTimeout(()=>{
+    setPhase(4);
+    setEtape("Prends la <b>pince 🤏</b> et clique chaque organe pour lire sa fiche. Pour les organes <b>profonds</b> (reins, vessie), utilise la <b>sonde 🩹</b> d'abord.");
+    document.getElementById("barreFill").style.width="0%";
+    document.getElementById("barreTxt").textContent="0 / "+TOTAL+" organes";
+    dire("Phase 4 — Exploration. Pince un organe pour l'identifier.",4000);
+  },900);
 }
 
-/* ================= ÉTAPE 4 : IDENTIFIER (pince) ================= */
+/* ============================================================
+   PHASE 4 : EXPLORATION (pince + sonde)
+============================================================ */
 document.querySelectorAll(".organe").forEach(g=>{
-  g.addEventListener("click", function(e){
-    if(etape<3){ dire("Ouvre d'abord la grenouille avec le scalpel !"); return; }
-    if(outil!=="pince"){ dire("🤏 Prends la pince pour observer les organes."); return; }
+  g.addEventListener("click",function(e){
+    if(phase<4){alerte("Ouvre d'abord la grenouille avec le scalpel avant de toucher les organes.");return;}
     const key=g.dataset.org;
+    const couche=g.dataset.couche;
+    // organes profonds nécessitent la sonde
+    if(couche==="2"&&!couche2Unlocked){
+      alerte("Cet organe est <b>profond</b> (plaqué contre le dos). Prends la <b>sonde 🩹</b> et écarte d'abord les intestins pour y accéder.");
+      return;
+    }
+    if(outil==="sonde"){
+      // la sonde ne sert qu'à déverrouiller
+      return;
+    }
+    if(outil!=="pince"){alerte("Pour saisir et identifier un organe, prends la <b>pince 🤏</b>. Le scalpel risquerait de le déchirer.");addScore(-5,false);return;}
     ouvrirFiche(key);
     if(!identifies.has(key)){
-      identifies.add(key);
-      badge(e.clientX, "+1 ✓", true);
+      identifies.add(key);addScore(100,true);
+      badge(e.clientX,e.clientY-10,"+100 ✓");
+      journal("Identifié : "+ORGANES[key].nom.toLowerCase());
       majProgress();
     }
   });
 });
+/* sonde : écarte les intestins → déverrouille reins + vessie */
+frogVentral.addEventListener("click",function(e){
+  if(outil!=="sonde"||phase<4||couche2Unlocked)return;
+  couche2Unlocked=true;
+  document.querySelectorAll('.organe[data-couche="2"]').forEach(o=>o.classList.remove("lock"));
+  // les intestins se "soulèvent" légèrement
+  const gi=document.querySelector('.organe[data-org="intestin"]');
+  if(gi)gi.style.transform="translateY(-8px) rotate(-4deg)";
+  addScore(40,true);
+  journal("Intestins écartés avec la sonde — organes profonds visibles");
+  dire("🩹 Tu as écarté les intestins : les <b>reins</b> et la <b>vessie</b> sont maintenant accessibles. Reprends la pince.",4500);
+});
 
 function ouvrirFiche(key){
-  organeCourant = key;
+  organeCourant=key;rotState=0;
   const o=ORGANES[key];
   document.getElementById("fEmoji").textContent=o.emoji;
-  document.getElementById("fNom").textContent=o.nom;
+  document.getElementById("fEmoji").style.transform="";
+  document.getElementById("fNom").textContent= mode==="examen"? "❓ Organe à identifier" : o.nom;
   document.getElementById("fLatin").textContent=o.latin;
   document.getElementById("fRole").textContent=o.role;
   document.getElementById("fDesc").innerHTML=o.desc;
-  document.getElementById("fFait").innerHTML=o.fait;
+  document.getElementById("fFonc").innerHTML=o.fonc;
+  document.getElementById("fCompare").innerHTML=o.compare;
+  document.getElementById("fTaille").textContent=o.taille;
+  document.getElementById("fPoids").textContent=o.poids;
+  document.getElementById("fToucher").textContent=o.toucher;
   const btn=document.getElementById("btnExtraire");
-  if(extraits.has(key)){ btn.textContent="✓ Déjà extrait (voir le plateau)"; btn.classList.add("fait"); }
-  else { btn.textContent="🔬 Extraire et poser sur le plateau"; btn.classList.remove("fait"); }
+  if(extraits.has(key)){btn.textContent="✓ Déjà extrait (voir le plateau)";btn.classList.add("fait");}
+  else{btn.textContent="🔬 Extraire et poser sur le plateau";btn.classList.remove("fait");}
   document.getElementById("fiche").classList.add("ouverte");
 }
-function fermerFiche(){ document.getElementById("fiche").classList.remove("ouverte"); }
+function fermerFiche(){document.getElementById("fiche").classList.remove("ouverte");}
+function rotateSchema(){rotState+=120;document.getElementById("fEmoji").style.transform=`rotateY(${rotState}deg)`;}
 
-/* ===== EXTRACTION DES ORGANES ===== */
+/* extraction */
 function extraireCourant(){
   const key=organeCourant;
-  if(!key || extraits.has(key)) return;
-  // retire l'organe de la cavité
+  if(!key||extraits.has(key))return;
   const g=document.querySelector(`.organe[data-org="${key}"]`);
-  if(g) g.classList.add("extrait");
+  if(g)g.classList.add("extrait");
   extraits.add(key);
-  if(!identifies.has(key)){ identifies.add(key); majProgress(); }
+  if(!identifies.has(key)){identifies.add(key);majProgress();}
   renderPlateau();
   document.getElementById("plateauExamen").classList.add("visible");
   const btn=document.getElementById("btnExtraire");
-  btn.textContent="✓ Extrait — sur le plateau"; btn.classList.add("fait");
-  dire("🔬 "+ORGANES[key].nom+" posé sur le plateau d'examen. Clique dessus pour l'observer à la loupe.", 3500);
+  btn.textContent="✓ Extrait — sur le plateau";btn.classList.add("fait");
+  journal("Extrait : "+ORGANES[key].nom.toLowerCase());
+  dire("🔬 "+ORGANES[key].nom+" posé sur le plateau. Clique dessus pour l'observer à la loupe.",3500);
   if(extraits.size===TOTAL){
-    setTimeout(()=>{
-      dire("🏅 Dissection complète ! Les "+TOTAL+" organes sont extraits et examinés. Excellent travail !", 6000);
-      setEtape("✓","Dissection terminée : organes identifiés ET extraits. Tu es un(e) vrai(e) scientifique ! 🐸🔬");
-    }, 800);
+    document.getElementById("peNext").style.display="block";
+    dire("🏅 Tous les organes sont extraits ! Tu peux passer au quiz d'évaluation.",5000);
   }
 }
 function renderPlateau(){
-  const wrap=document.getElementById("cartesExamen");
-  wrap.innerHTML=[...extraits].map(key=>{
+  document.getElementById("cartesExamen").innerHTML=[...extraits].map(key=>{
     const o=ORGANES[key];
-    return `<div class="carte-org" onclick="ouvrirLoupe('${key}')">
-      <span class="ce">${o.emoji}</span>
-      <div><div class="cn">${o.nom.replace(/^Le |^La |^L'|^Les /,'')}</div><div class="cm">${o.taille} · ${o.poids}</div></div>
-    </div>`;
+    return `<div class="carte-org" onclick="ouvrirLoupe('${key}')"><span class="ce">${o.emoji}</span><div><div class="cn">${o.nom.replace(/^Le |^La |^L'|^Les /,'')}</div><div class="cm">${o.taille}</div></div></div>`;
   }).join("");
   document.getElementById("peCount").textContent=extraits.size+" / "+TOTAL;
 }
@@ -727,31 +1218,150 @@ function ouvrirLoupe(key){
   document.getElementById("loupeToucher").innerHTML="<b>Au toucher :</b> "+o.toucher;
   document.getElementById("loupe").classList.add("ouvert");
 }
-function fermerLoupe(){ document.getElementById("loupe").classList.remove("ouvert"); }
+function fermerLoupe(){document.getElementById("loupe").classList.remove("ouvert");}
 
 function majProgress(){
   const n=identifies.size;
   document.getElementById("barreFill").style.width=(n/TOTAL*100)+"%";
-  document.getElementById("barreTxt").textContent=`${n} / ${TOTAL} organes identifiés`;
-  if(n===TOTAL && extraits.size<TOTAL){
-    dire("✅ Tous identifiés ! Étape finale : extrais chaque organe (bouton 🔬 dans la fiche).", 5000);
-    setEtape(5,"Extraction : dans chaque fiche, clique « 🔬 Extraire » pour sortir l'organe, le poser sur le plateau et l'observer à la loupe.");
+  document.getElementById("barreTxt").textContent=n+" / "+TOTAL+" organes";
+  if(n===TOTAL){
+    setEtape("Bravo, les "+TOTAL+" organes sont identifiés ! Extrais-les tous (bouton 🔬) puis lance le <b>quiz</b>.");
+    if(extraits.size<TOTAL)dire("✅ Tous les organes identifiés ! Extrais-les puis passe au quiz.",4500);
   }
 }
 
-/* ================= BADGES FLOTTANTS ================= */
-function badge(clientXorSvgX, txt, isClient){
-  const b=document.createElement("div");
-  b.className="badge-fait"; b.textContent=txt;
-  let x=isClient? clientXorSvgX : (plateau.getBoundingClientRect().left + plateau.clientWidth/2);
-  b.style.left=x+"px";
-  b.style.top=(window.innerHeight/2 - 60)+"px";
-  document.body.appendChild(b);
-  setTimeout(()=>b.remove(),1000);
+/* ============================================================
+   PHASE 5 : QUIZ
+============================================================ */
+function lancerQuiz(){
+  document.getElementById("plateauExamen").classList.remove("visible");
+  setPhase(5);quizIdx=0;quizScore=0;
+  journal("Phase 5 — Quiz d'évaluation");
+  afficherQuestion();
+  document.getElementById("ovQuiz").classList.add("ouvert");
+}
+function afficherQuestion(){
+  const q=QUIZ[quizIdx];
+  document.getElementById("quizSub").textContent="Question "+(quizIdx+1)+" / "+QUIZ.length;
+  const body=document.getElementById("quizBody");
+  if(q.type==="qcm"){
+    body.innerHTML=`<div class="q-prog">Question ${quizIdx+1} / ${QUIZ.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts" id="qOpts">${q.opts.map((o,i)=>`<div class="q-opt" data-i="${i}"><span class="lt">${"ABCD"[i]}</span><span>${o}</span></div>`).join("")}</div>
+      <div class="q-feedback" id="qFb"></div>
+      <button class="q-next" id="qNext" onclick="questionSuivante()">Suivant →</button>`;
+    document.querySelectorAll("#qOpts .q-opt").forEach(opt=>{
+      opt.addEventListener("click",()=>repondreQCM(parseInt(opt.dataset.i)));
+    });
+  } else if(q.type==="dd"){
+    body.innerHTML=`<div class="q-prog">Question ${quizIdx+1} / ${QUIZ.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="dd-zone" id="ddLabels">${q.pairs.map((p,i)=>`<div class="dd-label" draggable="true" data-l="${p.label}">${p.label}</div>`).join("")}</div>
+      <div id="ddTargets">${q.pairs.map((p,i)=>`<div class="dd-target" data-want="${p.label}"><span class="dt-desc">${p.desc}</span><span class="dt-slot">déposer ici</span></div>`).join("")}</div>
+      <div class="q-feedback" id="qFb"></div>
+      <button class="q-next" id="qNext" onclick="questionSuivante()">Suivant →</button>`;
+    initDragDrop();
+  }
+}
+function repondreQCM(i){
+  const q=QUIZ[quizIdx];
+  const opts=document.querySelectorAll("#qOpts .q-opt");
+  if(opts[0].classList.contains("good")||opts[0].classList.contains("bad"))return; // déjà répondu
+  opts.forEach(o=>o.style.pointerEvents="none");
+  const ok=i===q.bon;
+  opts[i].classList.add(ok?"good":"bad");
+  opts[q.bon].classList.add("good");
+  const fb=document.getElementById("qFb");
+  fb.className="q-feedback show "+(ok?"ok":"ko");
+  fb.innerHTML=(ok?"✅ <b>Correct !</b> ":"❌ <b>Pas tout à fait.</b> ")+q.exp;
+  if(ok){quizScore++;addScore(100,true);}else{addScore(0,false);}
+  journal("Quiz Q"+(quizIdx+1)+" : "+(ok?"juste":"faux"));
+  document.getElementById("qNext").classList.add("show");
+  document.getElementById("qNext").textContent= quizIdx<QUIZ.length-1?"Suivant →":"Voir mon rapport →";
+}
+/* drag drop */
+let placedCount=0;
+function initDragDrop(){
+  placedCount=0;
+  const q=QUIZ[quizIdx];
+  let dragged=null;
+  document.querySelectorAll("#ddLabels .dd-label").forEach(l=>{
+    l.addEventListener("dragstart",()=>dragged=l);
+    // support clic (mobile/fallback) : clique label puis clique cible
+    l.addEventListener("click",()=>{
+      document.querySelectorAll("#ddLabels .dd-label").forEach(x=>x.style.outline="");
+      if(!l.classList.contains("placed")){l.style.outline="3px solid #2e9d62";selLabel=l;}
+    });
+  });
+  document.querySelectorAll("#ddTargets .dd-target").forEach(t=>{
+    t.addEventListener("dragover",e=>{e.preventDefault();t.classList.add("over");});
+    t.addEventListener("dragleave",()=>t.classList.remove("over"));
+    t.addEventListener("drop",e=>{e.preventDefault();t.classList.remove("over");if(dragged)deposer(dragged,t);});
+    t.addEventListener("click",()=>{if(selLabel)deposer(selLabel,t);});
+  });
+}
+let selLabel=null;
+function deposer(label,target){
+  if(target.classList.contains("ok"))return;
+  const ok=label.dataset.l===target.dataset.want;
+  if(ok){
+    target.classList.add("ok");
+    target.querySelector(".dt-slot").textContent=label.dataset.l;
+    label.classList.add("placed");label.style.outline="";selLabel=null;
+    placedCount++;addScore(25,true);
+    if(placedCount===QUIZ[quizIdx].pairs.length){
+      const fb=document.getElementById("qFb");
+      fb.className="q-feedback show ok";
+      fb.innerHTML="✅ <b>Parfait !</b> "+QUIZ[quizIdx].exp;
+      quizScore++;
+      document.getElementById("qNext").classList.add("show");
+      document.getElementById("qNext").textContent="Voir mon rapport →";
+      journal("Quiz : associations correctes");
+    }
+  } else {
+    label.style.outline="";selLabel=null;
+    target.classList.add("over");setTimeout(()=>target.classList.remove("over"),300);
+    addScore(-5,false);
+    alerte("Mauvaise association : <b>"+label.dataset.l+"</b> n'a pas cette fonction. Repense au rôle de chaque organe.");
+  }
+}
+function questionSuivante(){
+  if(quizIdx<QUIZ.length-1){quizIdx++;afficherQuestion();}
+  else{document.getElementById("ovQuiz").classList.remove("ouvert");afficherRapport();}
 }
 
-/* ================= RESET ================= */
-function resetTout(){ location.reload(); }
+/* ============================================================
+   RAPPORT FINAL
+============================================================ */
+function afficherRapport(){
+  clearInterval(timerInt);
+  const t=Math.floor((Date.now()-startTime)/1000);
+  const temps=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+  const prec=actionsTotal?Math.round(actionsOk/actionsTotal*100):100;
+  document.getElementById("rapScore").textContent=score;
+  document.getElementById("rapPrec").textContent=prec+"%";
+  document.getElementById("rapTemps").textContent=temps;
+  document.getElementById("rapOrganes").innerHTML=ORDRE_ORG.map(k=>{
+    const ok=identifies.has(k);
+    return `<span class="rap-org" style="${ok?'':'opacity:.4'}">${ORGANES[k].emoji} ${ORGANES[k].nom.replace(/^Le |^La |^L'|^Les /,'')} ${ok?'✓':'✗'}</span>`;
+  }).join("");
+  // médaille
+  let med="🥉",titre="Apprenti dissecteur",conseil="";
+  if(score>=1700&&prec>=90){med="🏆";titre="Maître anatomiste";conseil="Travail exemplaire ! Tu maîtrises l'anatomie de la grenouille et les protocoles de dissection. Tu pourrais maintenant comparer avec l'anatomie d'un poisson ou d'un mammifère.";}
+  else if(score>=1300&&prec>=75){med="🥇",titre="Excellent biologiste";conseil="Très bonne dissection. Révise la fonction des petits organes (rate, pancréas, vésicule) pour atteindre la perfection.";}
+  else if(score>=900){med="🥈";titre="Bon observateur";conseil="Bon travail ! Refais le TP en mode examen pour vérifier que tu retiens bien la position et le rôle de chaque organe.";}
+  else{conseil="Continue à t'entraîner : reprends le TP en mode guidé et lis bien chaque fiche pédagogique avant de répondre au quiz.";}
+  document.getElementById("rapMedaille").textContent=med;
+  document.getElementById("rapTitre").textContent=titre;
+  document.getElementById("rapConseil").textContent=conseil;
+  journal("TP terminé — score "+score+", précision "+prec+"%");
+  document.getElementById("ovRapport").classList.add("ouvert");
+}
+
+/* ============================================================
+   RESET
+============================================================ */
+function resetTout(){location.reload();}
 </script>
 </body>
 </html>
